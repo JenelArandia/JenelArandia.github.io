@@ -11,6 +11,8 @@
         title: project.modalTitle,
         stack: project.domain,
         url: project.url,
+        imageSrc: project.imageSrc,
+        imageAlt: project.imageAlt,
         problem: project.problem,
         solution: project.solution,
         ai: project.ai,
@@ -100,6 +102,7 @@
     const fields = {
       category: document.getElementById('modal-category'),
       title: document.getElementById('modal-title'),
+      image: document.getElementById('modal-image'),
       problem: document.getElementById('modal-problem'),
       solution: document.getElementById('modal-solution'),
       ai: document.getElementById('modal-ai'),
@@ -113,6 +116,10 @@
 
       if (fields.category) fields.category.textContent = study.category;
       if (fields.title) fields.title.textContent = study.title;
+      if (fields.image) {
+        fields.image.src = study.imageSrc || '';
+        fields.image.alt = study.imageAlt || `${study.title} preview`;
+      }
       if (fields.problem) fields.problem.textContent = study.problem;
       if (fields.solution) fields.solution.textContent = study.solution;
       if (fields.ai) fields.ai.textContent = study.ai;
@@ -161,6 +168,45 @@
     });
   };
 
+  const initScrollSpy = () => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const navLinks = Array.from(document.querySelectorAll('#site-nav a[href^="#"]'));
+    if (!navLinks.length) return;
+
+    const linkById = new Map();
+    navLinks.forEach((link) => {
+      const id = (link.getAttribute('href') || '').slice(1);
+      if (id) linkById.set(id, link);
+    });
+
+    const setActive = (activeId) => {
+      navLinks.forEach((link) => {
+        const isCurrent = link === linkById.get(activeId);
+        link.classList.toggle('is-active', isCurrent);
+        if (isCurrent) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const sections = ['top', ...linkById.keys()]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (!visible) return;
+        setActive(visible.target.id === 'top' ? '' : visible.target.id);
+      },
+      { rootMargin: '-30% 0px -60% 0px', threshold: 0 }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  };
+
   const initFooterYear = () => {
     const yearEl = document.getElementById('current-year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -184,6 +230,7 @@
     }
 
     initNavigation();
+    initScrollSpy();
     initProjectFilter();
     initCaseModal(buildStudyMap(data.projects));
     initCopyEmail();

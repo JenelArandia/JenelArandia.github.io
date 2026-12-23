@@ -1,10 +1,14 @@
 /* Page section layouts and responsive breakpoints. */
 
+.hero.section {
+  padding-block: calc(var(--space-6) * 1.5);
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 19rem);
   align-items: center;
-  gap: calc(var(--space-6) * 1.5);
+  gap: var(--space-6);
 }
 
 .text-gold {
