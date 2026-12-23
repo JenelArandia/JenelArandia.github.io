@@ -2,9 +2,13 @@
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 19rem);
   align-items: center;
   gap: calc(var(--space-6) * 1.5);
+}
+
+.text-gold {
+  color: var(--accent-gold);
 }
 
 .hero-lead {
@@ -49,19 +53,58 @@
   color: var(--text-secondary);
 }
 
+/* Hexagonal Portrait with Split Pure Gold Outer Frame */
 .portrait-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin: 0;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-md);
+}
+
+.portrait-hex {
+  position: relative;
+  width: 17.5rem;
+  max-width: 100%;
+  aspect-ratio: 100 / 115;
+}
+
+.portrait-hex::before,
+.portrait-hex::after {
+  content: '';
+  position: absolute;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  pointer-events: none;
+}
+
+.portrait-hex::before {
+  inset: 0;
+  z-index: 0;
+  background-color: var(--accent-gold);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0% 38%, transparent 38% 62%, #000 62% 100%);
+  mask-image: linear-gradient(to bottom, #000 0% 38%, transparent 38% 62%, #000 62% 100%);
+}
+
+.portrait-hex::after {
+  inset: 5px;
+  z-index: 1;
+  background-color: var(--bg-canvas);
+}
+
+.portrait-hex-inner {
+  position: absolute;
+  inset: 14px;
+  z-index: 2;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background-color: var(--bg-surface-elevated);
   overflow: hidden;
 }
 
-.portrait-frame img {
+.portrait-hex-inner img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   object-fit: cover;
-  background-color: var(--bg-surface-elevated);
+  object-position: center 18%;
+  filter: brightness(0.93) contrast(1.04);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 0.85rem;
@@ -69,12 +112,25 @@
 
 .portrait-caption {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.875rem;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+.portrait-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: var(--weight-subtitle);
+  color: var(--text-primary);
+}
+
+.portrait-role {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: var(--weight-label);
+  color: var(--accent-gold);
 }
 
 /* Partner Strip */
@@ -100,9 +156,11 @@
 }
 
 .partner-logo {
-  width: 3rem;
-  height: 3rem;
-  object-fit: contain;
+  width: 6.5rem;
+  aspect-ratio: 16 / 10;
+  flex-shrink: 0;
+  object-fit: cover;
+  object-position: top center;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-gold);
   background-color: var(--bg-surface-elevated);
@@ -227,7 +285,7 @@
   }
 
   .portrait-frame {
-    max-width: 24rem;
+    margin-inline: auto;
   }
 }
 
