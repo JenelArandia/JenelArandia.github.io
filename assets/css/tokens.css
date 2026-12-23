@@ -1,0 +1,53 @@
+/* Design tokens for Obsidian Black & Pure Gold minimal UI system. */
+
+:root {
+  /* 60% Canvas & 30% Surfaces */
+  --bg-canvas: #0b0c0e;
+  --bg-surface: #141619;
+  --bg-surface-elevated: #1b1e23;
+
+  /* Borders */
+  --border-subtle: #282c34;
+  --border-interactive: #5b6270;
+  --border-gold: rgba(212, 175, 55, 0.45);
+
+  /* Text Hierarchy */
+  --text-primary: #f4f1ea;
+  --text-secondary: #a1a6b0;
+  --text-on-gold: #0b0c0e;
+
+  /* 10% Pure Gold Accent & Button Highlights */
+  --accent-gold: #d4af37;
+  --accent-gold-hover: #e5c354;
+  --accent-gold-highlight: #f3dc8b;
+  --accent-gold-tint: rgba(212, 175, 55, 0.14);
+  --focus-ring: #f3dc8b;
+
+  /* Typography */
+  --font-display: 'Sora', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --weight-regular: 400;
+  --weight-label: 600;
+  --weight-subtitle: 700;
+  --weight-heading: 800;
+
+  /* Spacing Scale */
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.25rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Corner Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  /* Layout & Motion */
+  --container-max: 68rem;
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+}
