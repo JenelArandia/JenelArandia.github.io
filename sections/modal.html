@@ -1,16 +1,3 @@
-<?php
-
-declare(strict_types=1);
-
-if (!defined('PORTFOLIO_APP')) {
-    http_response_code(403);
-    exit;
-}
-
-/** Render the accessible case-study dialog and embedded JSON payload. */
-function renderModal(array $partner, array $caseStudies): void
-{
-?>
 <dialog class="case-modal" id="case-modal" aria-labelledby="modal-title">
   <div class="modal-header">
     <div>
@@ -38,7 +25,7 @@ function renderModal(array $partner, array $caseStudies): void
   <div class="modal-footer">
     <span class="mono-tag" id="modal-stack"></span>
     <div class="modal-footer-actions">
-      <a href="<?= e($partner['url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="modal-live-link">
+      <a href="https://imaginetech.solutions/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="modal-live-link">
         <span>Open Live Site</span>
         <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
       </a>
@@ -46,7 +33,3 @@ function renderModal(array $partner, array $caseStudies): void
     </div>
   </div>
 </dialog>
-
-<script id="portfolio-studies" type="application/json"><?= encodeJsonForScript($caseStudies) ?></script>
-<?php
-}

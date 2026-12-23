@@ -188,3 +188,17 @@ p {
   border-color: var(--border-interactive);
   color: var(--text-primary);
 }
+
+.load-error {
+  margin-block: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  color: var(--accent-gold-highlight);
+  font-size: 0.9rem;
+}
+
+.load-error[hidden] {
+  display: none;
+}

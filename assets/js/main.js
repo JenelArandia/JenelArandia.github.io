@@ -1,18 +1,36 @@
-/* Portfolio interactivity: mobile navigation, project filtering, case-study modal, and email copy. */
+/* Portfolio interactivity: partial bootstrap, navigation, project filtering, modal, and email copy. */
 
 (() => {
   'use strict';
 
-  const loadCaseStudies = () => {
-    const dataEl = document.getElementById('portfolio-studies');
-    if (!dataEl) return {};
+  const buildStudyMap = (projects) => {
+    const map = {};
+    (projects || []).forEach((project) => {
+      map[project.id] = {
+        category: project.modalCategory,
+        title: project.modalTitle,
+        stack: project.domain,
+        url: project.url,
+        problem: project.problem,
+        solution: project.solution,
+        ai: project.ai,
+      };
+    });
+    return map;
+  };
 
-    try {
-      const parsed = JSON.parse(dataEl.textContent || '{}');
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch (_error) {
-      return {};
-    }
+  const showLoadError = (message) => {
+    const errorEl = document.getElementById('app-error');
+    if (!errorEl) return;
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  };
+
+  const scrollToHashIfPresent = () => {
+    const { hash } = window.location;
+    if (!hash || hash.length < 2) return;
+    const target = document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
   };
 
   const initNavigation = () => {
@@ -148,11 +166,32 @@
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   };
 
-  document.addEventListener('DOMContentLoaded', () => {
+  const bootstrap = async () => {
+    try {
+      if (typeof window.loadHtmlSections === 'function') {
+        await window.loadHtmlSections();
+      }
+    } catch (_error) {
+      showLoadError(
+        'Sections could not load. Preview this site over http://localhost (XAMPP / Live Server) or GitHub Pages instead of opening index.html directly.'
+      );
+      return;
+    }
+
+    const data = window.PORTFOLIO_DATA || {};
+    if (typeof window.renderPortfolioSections === 'function') {
+      window.renderPortfolioSections(data);
+    }
+
     initNavigation();
     initProjectFilter();
-    initCaseModal(loadCaseStudies());
+    initCaseModal(buildStudyMap(data.projects));
     initCopyEmail();
     initFooterYear();
+    scrollToHashIfPresent();
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    void bootstrap();
   });
 })();
