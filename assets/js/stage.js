@@ -8,7 +8,8 @@
   const WHEEL_THRESHOLD = 14;
   const SWIPE_THRESHOLD = 48;
   const SWIPE_MAX_DURATION_MS = 700;
-  const TRANSITION_COOLDOWN_MS = 950;
+  const FORWARD_COOLDOWN_MS = 950;
+  const BACKWARD_COOLDOWN_MS = 650;
   const INTERNAL_EDGE_PAUSE_MS = 280;
   const SCROLL_EDGE_TOLERANCE = 4;
 
@@ -42,10 +43,16 @@
     let lockedUntil = 0;
     let lastInternalScrollAt = 0;
 
-    const syncChrome = (index) => {
+    const syncChrome = (index, progressTiming = null) => {
       const nextView = views[index + 1];
 
       if (progressEl) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !progressTiming) {
+          progressEl.style.transition = 'none';
+        } else {
+          progressEl.style.transition = `transform ${progressTiming.duration}ms ${progressTiming.easing}`;
+        }
         progressEl.style.transform = `scaleX(${(index + 1) / views.length})`;
       }
 
@@ -103,8 +110,13 @@
         motion?.runPageTransition &&
         Math.abs(nextIndex - prevIndex) === 1;
 
+      let progressTiming = null;
+
       if (canAnimateAdjacent) {
         const isForward = nextIndex > prevIndex;
+        progressTiming = isForward
+          ? { duration: 1020, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          : { duration: 620, easing: 'cubic-bezier(0.42, 0, 0.2, 1)' };
         const started = motion.runPageTransition(views, prevIndex, nextIndex, () => {
           applyViewClasses(activeIndex);
         });
@@ -112,17 +124,20 @@
           applyViewClasses(nextIndex);
         }
         if (started && motion.animatePageEntrance) {
-          motion.animatePageEntrance(views[nextIndex], isForward ? 180 : 240);
+          motion.animatePageEntrance(views[nextIndex], isForward ? 180 : 120);
         }
       } else {
         applyViewClasses(nextIndex);
+        if (animate && nextIndex !== prevIndex) {
+          progressTiming = { duration: 720, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+        }
         if (animate && motion?.animatePageEntrance) {
           motion.animatePageEntrance(views[nextIndex], 80);
         }
       }
 
       syncStageInert();
-      syncChrome(nextIndex);
+      syncChrome(nextIndex, progressTiming);
 
       if (syncHash && window.history?.replaceState) {
         const activeId = views[nextIndex].dataset.view || 'top';
@@ -138,7 +153,7 @@
       const targetIndex = activeIndex + direction;
       if (targetIndex < 0 || targetIndex >= views.length) return;
 
-      lockedUntil = now + TRANSITION_COOLDOWN_MS;
+      lockedUntil = now + (direction > 0 ? FORWARD_COOLDOWN_MS : BACKWARD_COOLDOWN_MS);
       goToPage(targetIndex);
     };
 

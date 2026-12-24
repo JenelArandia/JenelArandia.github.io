@@ -34,7 +34,7 @@ body {
   background-color: var(--accent-gold);
   transform-origin: left center;
   transform: scaleX(0.2);
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1020ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Bare Borderless Bottom Scroll/Swipe Cue */
@@ -332,6 +332,21 @@ body {
 
 .page-cursor-light.is-visible {
   opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .page-cursor-light {
+    top: -160px;
+    left: -160px;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(
+      circle,
+      rgba(212, 175, 55, 0.13) 0%,
+      rgba(212, 175, 55, 0.045) 40%,
+      transparent 72%
+    );
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

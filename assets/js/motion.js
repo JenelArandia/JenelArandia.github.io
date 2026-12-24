@@ -5,6 +5,7 @@
 
   const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
   const EASE_OUT_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const EASE_PORTAL_CLOSE = 'cubic-bezier(0.42, 0, 0.2, 1)';
 
   let activeAnims = [];
   let activeEntranceAnims = [];
@@ -244,6 +245,7 @@
     const endR = Math.hypot(Math.max(cx, stageRect.width - cx), Math.max(cy, stageRect.height - cy)) * 1.08;
 
     const smallCircle = `circle(${startR.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+    const closedCircle = `circle(0px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
     const fullCircle = `circle(${endR.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
 
     const underlayFrames = isOpen
@@ -252,7 +254,7 @@
           { transform: 'scale(1.03)', opacity: 0.72 },
         ]
       : [
-          { transform: 'scale(1.03)', opacity: 0.72 },
+          { transform: 'scale(1.025)', opacity: 0.78 },
           { transform: 'scale(1)', opacity: 1 },
         ];
 
@@ -263,8 +265,7 @@
         ]
       : [
           { clipPath: fullCircle, transform: 'scale(1)', opacity: 1, offset: 0 },
-          { clipPath: smallCircle, transform: 'scale(0.97)', opacity: 0.9, offset: 0.84 },
-          { clipPath: smallCircle, transform: 'scale(0.97)', opacity: 0, offset: 1 },
+          { clipPath: closedCircle, transform: 'scale(0.97)', opacity: 0, offset: 1 },
         ];
 
     lowerView.classList.add('is-portal-underlay');
@@ -278,8 +279,8 @@
     };
 
     const timing = {
-      duration: isOpen ? 1020 : 880,
-      easing: EASE_OUT_EXPO,
+      duration: isOpen ? 1020 : 620,
+      easing: isOpen ? EASE_OUT_EXPO : EASE_PORTAL_CLOSE,
       fill: 'forwards',
     };
 
@@ -401,15 +402,15 @@
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const onMove = (event) => {
-      lastPointer = { x: event.clientX, y: event.clientY };
-      if (event.pointerType === 'touch' || prefersReducedMotion()) {
+    const showAt = (x, y, snap = false) => {
+      lastPointer = { x, y };
+      if (prefersReducedMotion()) {
         light.classList.remove('is-visible');
         return;
       }
-      targetX = event.clientX;
-      targetY = event.clientY;
-      if (!hasMoved) {
+      targetX = x;
+      targetY = y;
+      if (!hasMoved || snap) {
         hasMoved = true;
         currentX = targetX;
         currentY = targetY;
@@ -419,9 +420,30 @@
       if (!rafId) rafId = window.requestAnimationFrame(tick);
     };
 
+    const onPointerMove = (event) => {
+      if (event.pointerType === 'touch') return;
+      showAt(event.clientX, event.clientY, false);
+    };
+
+    const onTouchStart = (event) => {
+      if (!event.touches.length) return;
+      const touch = event.touches[0];
+      showAt(touch.clientX, touch.clientY, true);
+    };
+
+    const onTouchMove = (event) => {
+      if (!event.touches.length) return;
+      const touch = event.touches[0];
+      showAt(touch.clientX, touch.clientY, false);
+    };
+
     const hideLight = () => light.classList.remove('is-visible');
 
-    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', hideLight, { passive: true });
+    window.addEventListener('touchcancel', hideLight, { passive: true });
     document.documentElement.addEventListener('mouseleave', hideLight);
     window.addEventListener('blur', hideLight);
   };
