@@ -451,11 +451,11 @@
   };
 
   const initKineticButtons = () => {
-    const targets = document.querySelectorAll('.btn, #stage-cue, .back-to-top');
+    const targets = document.querySelectorAll('.btn, .social-pill, #stage-cue, .back-to-top');
     targets.forEach((el) => {
       if (el.dataset.rollReady === 'true') return;
 
-      let textSpan = el.querySelector(':scope > span');
+      let textSpan = el.querySelector(':scope > span:not(.tech-logo)');
       if (!textSpan) {
         const label = (el.textContent || '').trim();
         if (!label) return;
@@ -481,7 +481,7 @@
   };
 
   const initMagneticButtons = () => {
-    const buttons = document.querySelectorAll('.contact-bar .btn, .hero-actions .btn');
+    const buttons = document.querySelectorAll('.contact-bar .btn, .contact-bar .social-pill, .hero-actions .btn');
     buttons.forEach((btn) => {
       btn.addEventListener(
         'pointermove',

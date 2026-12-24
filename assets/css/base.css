@@ -210,6 +210,8 @@ p {
 @media (hover: hover) and (pointer: fine) {
   .btn:hover .roll-track,
   .btn:focus-visible .roll-track,
+  .social-pill:hover .roll-track,
+  .social-pill:focus-visible .roll-track,
   .stage-cue:hover .roll-track,
   .stage-cue:focus-visible .roll-track,
   .back-to-top:hover .roll-track,
@@ -225,6 +227,8 @@ p {
 
   .btn:hover .roll-track,
   .btn:focus-visible .roll-track,
+  .social-pill:hover .roll-track,
+  .social-pill:focus-visible .roll-track,
   .stage-cue:hover .roll-track,
   .stage-cue:focus-visible .roll-track,
   .back-to-top:hover .roll-track,

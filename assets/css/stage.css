@@ -116,6 +116,7 @@ body {
   text-transform: uppercase;
   color: var(--text-secondary);
   cursor: pointer;
+  animation: stageCueBounce 2.2s ease-in-out infinite;
   transition:
     color var(--transition-fast),
     opacity var(--transition-base),
@@ -123,20 +124,64 @@ body {
 }
 
 .stage-cue i {
+  animation: stageCueArrow 2.2s ease-in-out infinite;
   transition: transform var(--transition-fast);
 }
 
-.stage-cue:hover {
+.stage-cue:hover,
+.stage-cue:focus-visible {
   color: var(--accent-gold);
+  animation-play-state: paused;
 }
 
-.stage-cue:hover i {
+.stage-cue:hover i,
+.stage-cue:focus-visible i {
+  animation-play-state: paused;
   transform: translateY(2px);
 }
 
 .stage-cue.is-hidden {
   opacity: 0;
   pointer-events: none;
+  animation: none;
+}
+
+.stage-cue.is-hidden i {
+  animation: none;
+}
+
+@keyframes stageCueBounce {
+  0%,
+  55%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  70% {
+    transform: translate3d(0, -6px, 0);
+  }
+  82% {
+    transform: translate3d(0, 0, 0);
+  }
+  91% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes stageCueArrow {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(3px);
+  }
+  82% {
+    transform: translateY(0);
+  }
+  91% {
+    transform: translateY(1.5px);
+  }
 }
 
 /* Full-Screen Subpage Views & Silky Directional Depth Transitions */
@@ -475,6 +520,7 @@ body {
   .stage-cue,
   .stage-cue i {
     transition: none;
+    animation: none;
   }
 
   /* Keep a gentle non-spatial opacity cross-fade while disabling all sliding motion. */
