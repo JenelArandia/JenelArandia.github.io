@@ -8,6 +8,7 @@
   const INTERACTIVE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
   const WHEEL_THRESHOLD = 14;
   const SWIPE_THRESHOLD = 40;
+  const PULL_REFRESH_THRESHOLD = 78;
   const SWIPE_MAX_DURATION_MS = 700;
   const FORWARD_COOLDOWN_MS = 950;
   const BACKWARD_COOLDOWN_MS = 650;
@@ -41,6 +42,8 @@
     });
 
     const progressEl = document.getElementById('stage-progress-fill');
+    const pullRefreshEl = document.getElementById('pull-refresh');
+    const pullRefreshIcon = pullRefreshEl ? pullRefreshEl.querySelector('i') : null;
     const cueBtn = document.getElementById('stage-cue');
     const cueTextEl = document.getElementById('stage-cue-text');
 
@@ -217,6 +220,27 @@
 
     let touchGesture = null;
 
+    const resetPullRefresh = () => {
+      if (!pullRefreshEl) return;
+      pullRefreshEl.classList.remove('is-pulling', 'is-ready');
+      pullRefreshEl.style.opacity = '';
+      pullRefreshEl.style.transform = '';
+      if (pullRefreshIcon) pullRefreshIcon.style.transform = '';
+    };
+
+    const updatePullRefresh = (dy) => {
+      if (!pullRefreshEl) return;
+      const pull = Math.max(0, Math.min(110, dy * 0.65));
+      const progress = Math.min(1, dy / PULL_REFRESH_THRESHOLD);
+      pullRefreshEl.classList.add('is-pulling');
+      pullRefreshEl.classList.toggle('is-ready', dy >= PULL_REFRESH_THRESHOLD);
+      pullRefreshEl.style.opacity = String(Math.min(1, progress * 1.15));
+      pullRefreshEl.style.transform = `translate3d(0, ${Math.round(pull - 20)}px, 0)`;
+      if (pullRefreshIcon) {
+        pullRefreshIcon.style.transform = `rotate(${Math.round(progress * 270)}deg)`;
+      }
+    };
+
     const tryCompleteTouchSwipe = (clientX, clientY, gesture) => {
       if (!gesture || gesture.triggered) return false;
       const dx = clientX - gesture.startX;
@@ -258,6 +282,7 @@
           startTime: Date.now(),
           wasAtTop: canLeaveViewEdge(currentView, -1),
           wasAtBottom: canLeaveViewEdge(currentView, 1),
+          pullingRefresh: false,
           triggered: false,
         };
       },
@@ -271,6 +296,22 @@
         const touch = event.touches[0];
         touchGesture.lastX = touch.clientX;
         touchGesture.lastY = touch.clientY;
+
+        const dx = touch.clientX - touchGesture.startX;
+        const dy = touch.clientY - touchGesture.startY;
+
+        /* Pull-to-refresh on Page 1 top edge (works on both iOS & Android without unlocking body). */
+        if (activeIndex === 0 && touchGesture.wasAtTop && dy > 14 && dy > Math.abs(dx) * 1.35) {
+          touchGesture.pullingRefresh = true;
+          updatePullRefresh(dy);
+          return;
+        }
+
+        if (touchGesture.pullingRefresh) {
+          touchGesture.pullingRefresh = false;
+          resetPullRefresh();
+        }
+
         tryCompleteTouchSwipe(touch.clientX, touch.clientY, touchGesture);
       },
       { passive: true }
@@ -282,6 +323,23 @@
         if (!touchGesture) return;
         const gesture = touchGesture;
         touchGesture = null;
+
+        if (gesture.pullingRefresh) {
+          const endY = event.changedTouches.length ? event.changedTouches[0].clientY : gesture.lastY;
+          const dy = endY - gesture.startY;
+          if (dy >= PULL_REFRESH_THRESHOLD && pullRefreshEl) {
+            pullRefreshEl.classList.remove('is-pulling');
+            pullRefreshEl.classList.add('is-refreshing');
+            pullRefreshEl.style.opacity = '1';
+            pullRefreshEl.style.transform = 'translate3d(0, 26px, 0)';
+            if (pullRefreshIcon) pullRefreshIcon.style.transform = '';
+            window.setTimeout(() => window.location.reload(), 180);
+          } else {
+            resetPullRefresh();
+          }
+          return;
+        }
+
         if (gesture.triggered || !event.changedTouches.length) return;
         const touch = event.changedTouches[0];
         tryCompleteTouchSwipe(touch.clientX, touch.clientY, gesture);
@@ -295,6 +353,10 @@
         if (!touchGesture) return;
         const gesture = touchGesture;
         touchGesture = null;
+        if (gesture.pullingRefresh) {
+          resetPullRefresh();
+          return;
+        }
         if (!gesture.triggered) {
           tryCompleteTouchSwipe(gesture.lastX, gesture.lastY, gesture);
         }
