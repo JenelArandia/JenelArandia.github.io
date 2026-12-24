@@ -1,0 +1,253 @@
+/* Pure full-screen 100svh subpage stage, 2px top gold hairline, bare scroll cue, and staggered reveals. */
+
+.stage {
+  position: relative;
+}
+
+.stage-progress,
+.stage-cue {
+  display: none;
+}
+
+@media (min-width: 901px) and (min-height: 600px) {
+  html,
+  body {
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .site-header {
+    display: none;
+  }
+
+  .stage {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* 2px Pure Gold Progress Hairline (flush at top of viewport) */
+  .stage-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: block;
+    height: 2px;
+    background-color: rgba(40, 44, 52, 0.5);
+    pointer-events: none;
+  }
+
+  .stage-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--accent-gold);
+    transform-origin: left center;
+    transform: scaleX(0.2);
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Bare Borderless Bottom Scroll Cue */
+  .stage-cue {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--space-3);
+    width: fit-content;
+    margin-inline: auto;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: var(--weight-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--transition-fast),
+      opacity var(--transition-base);
+  }
+
+  .stage-cue i {
+    transition: transform var(--transition-fast);
+  }
+
+  .stage-cue:hover {
+    color: var(--accent-gold);
+  }
+
+  .stage-cue:hover i {
+    transform: translateY(2px);
+  }
+
+  .stage-cue.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Full-Screen Subpage Views & Directional Depth Transitions */
+  .page-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--bg-canvas);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(36px) scale(0.985);
+    transition:
+      opacity 300ms ease,
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 340ms;
+  }
+
+  .page-view-surface {
+    background-color: var(--bg-surface);
+  }
+
+  .page-view.is-above {
+    transform: translateY(-36px) scale(0.985);
+  }
+
+  .page-view.is-below {
+    transform: translateY(36px) scale(0.985);
+  }
+
+  .page-view.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    z-index: 2;
+    transition:
+      opacity 300ms ease,
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  .page-view > .section {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-top: var(--space-6);
+    padding-bottom: calc(var(--space-6) * 2);
+  }
+
+  .page-view-split > .section {
+    padding-bottom: var(--space-5);
+  }
+
+  .page-view > .section > .container {
+    margin-block: auto;
+  }
+
+  .page-view > .section-surface {
+    border-top: 0;
+    border-bottom: 0;
+  }
+
+  .page-view-split > .partner-strip {
+    margin-top: auto;
+    padding-top: var(--space-4);
+    padding-bottom: calc(var(--space-6) * 1.75);
+    border-bottom: 0;
+  }
+
+  .page-view-split > .site-footer {
+    margin-top: auto;
+    background-color: var(--bg-canvas);
+  }
+
+  /* Staggered Content Entrance Choreography */
+  .page-view .hero-copy > *,
+  .page-view .portrait-frame,
+  .page-view .section-header,
+  .page-view .project-card,
+  .page-view .workflow-card,
+  .page-view .skill-group,
+  .page-view .background-column,
+  .page-view .contact-box > *,
+  .page-view .partner-strip {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 260ms ease,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color var(--transition-base);
+  }
+
+  .page-view.is-active .hero-copy > *,
+  .page-view.is-active .portrait-frame,
+  .page-view.is-active .section-header,
+  .page-view.is-active .project-card,
+  .page-view.is-active .workflow-card,
+  .page-view.is-active .skill-group,
+  .page-view.is-active .background-column,
+  .page-view.is-active .contact-box > *,
+  .page-view.is-active .partner-strip {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .page-view.is-active .hero-copy > :nth-child(1),
+  .page-view.is-active .section-header,
+  .page-view.is-active .contact-box > :nth-child(1) { transition-delay: 40ms; }
+  .page-view.is-active .hero-copy > :nth-child(2) { transition-delay: 80ms; }
+  .page-view.is-active .hero-copy > :nth-child(3),
+  .page-view.is-active .contact-box > :nth-child(2) { transition-delay: 120ms; }
+  .page-view.is-active .hero-copy > :nth-child(4),
+  .page-view.is-active .portrait-frame { transition-delay: 150ms; }
+  .page-view.is-active .hero-copy > :nth-child(5) { transition-delay: 190ms; }
+
+  .page-view.is-active .project-card:nth-child(1),
+  .page-view.is-active .workflow-card:nth-child(1),
+  .page-view.is-active .skill-group:nth-child(1) { transition-delay: 90ms; }
+  .page-view.is-active .project-card:nth-child(2),
+  .page-view.is-active .workflow-card:nth-child(2),
+  .page-view.is-active .skill-group:nth-child(2) { transition-delay: 145ms; }
+  .page-view.is-active .project-card:nth-child(3),
+  .page-view.is-active .workflow-card:nth-child(3),
+  .page-view.is-active .skill-group:nth-child(3) { transition-delay: 200ms; }
+  .page-view.is-active .partner-strip { transition-delay: 220ms; }
+  .page-view.is-active .background-column:nth-child(1) { transition-delay: 220ms; }
+  .page-view.is-active .background-column:nth-child(2) { transition-delay: 270ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-progress-fill,
+  .stage-cue,
+  .stage-cue i {
+    transition: none;
+  }
+
+  .stage-cue:hover i,
+  .page-view,
+  .page-view.is-active,
+  .page-view .hero-copy > *,
+  .page-view .portrait-frame,
+  .page-view .section-header,
+  .page-view .project-card,
+  .page-view .workflow-card,
+  .page-view .skill-group,
+  .page-view .background-column,
+  .page-view .contact-box > *,
+  .page-view .partner-strip {
+    transition: none;
+    transition-delay: 0ms;
+    transform: none;
+  }
+}

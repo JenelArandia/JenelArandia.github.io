@@ -1,6 +1,16 @@
 /* Single source of truth for portfolio projects, filters, workflow, and skills. */
 
 window.PORTFOLIO_DATA = {
+  profile: {
+    email: 'hello@jenelarandia.dev',
+    location: 'Philippines',
+    availability: 'Open for full-time & freelance web roles',
+    cvUrl: 'assets/docs/Jenel-Arandia-CV.pdf',
+    socials: [
+      { label: 'GitHub', url: 'https://github.com/Arandia-Jenel', icon: 'fa-solid fa-code-branch' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jenel-arandia', icon: 'fa-solid fa-arrow-up-right-from-square' },
+    ],
+  },
   filters: [
     { key: 'all', label: 'All' },
     { key: 'healthtech', label: 'HealthTech' },
@@ -19,6 +29,8 @@ window.PORTFOLIO_DATA = {
       summary:
         'Digital health and telemedicine platform connecting patients, licensed doctors, and healthcare facilities for online appointments and health record tracking.',
       url: 'https://checkapp.now/',
+      repoUrl: '',
+      tech: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI'],
       imageSrc: 'assets/images/projects/CheckApp.png',
       imageAlt: 'CheckApp digital health and appointment platform preview',
       problem:
@@ -39,6 +51,8 @@ window.PORTFOLIO_DATA = {
       summary:
         'Web-based time manager and noter for individuals and remote teams to log work hours, track task priorities, and monitor schedules and reports.',
       url: 'https://timeman.works/index.php',
+      repoUrl: '',
+      tech: ['PHP', 'MySQL', 'JavaScript', 'CSS3'],
       imageSrc: 'assets/images/projects/Timeman.png',
       imageAlt: 'Time M.A.N. web time-tracking and productivity platform preview',
       problem:
@@ -59,7 +73,9 @@ window.PORTFOLIO_DATA = {
       summary:
         'Recruitment and applicant portal enabling jobseekers to register, manage profiles and documents, and track local and overseas job applications.',
       url: 'https://megamanpower.app/',
-      imageSrc: 'assets/images/projects/Migs.png',
+      repoUrl: '',
+      tech: ['HTML5', 'CSS3', 'JavaScript', 'Portal UI'],
+      imageSrc: 'assets/images/projects/Migs.jpg',
       imageAlt: 'Mega Manpower applicant and recruitment portal preview',
       problem:
         'Jobseekers applying for local and overseas roles need a clear digital gateway to manage profiles, submit documents, and monitor application status.',
@@ -101,6 +117,24 @@ window.PORTFOLIO_DATA = {
     {
       group: 'Workflow & AI',
       items: ['Git & Atomic Commits', 'AI Pair Programming', 'Prompt Specification', 'Manual Code Audits'],
+    },
+  ],
+  experience: [
+    {
+      period: 'Present',
+      role: 'Web Developer',
+      org: 'In Partnership with ImagineTech Solutions',
+      summary:
+        'Builds and refines production web platforms (CheckApp, Time M.A.N., Mega Manpower) with clean UI hierarchy, PHP/SQL workflows, and manually audited AI-assisted delivery.',
+    },
+  ],
+  education: [
+    {
+      period: 'Degree / Year',
+      degree: 'B.S. in Information Technology / Computer Science',
+      school: 'Your University or College',
+      summary:
+        'Focused on web engineering fundamentals, relational databases, software design, and responsive interfaces.',
     },
   ],
 };

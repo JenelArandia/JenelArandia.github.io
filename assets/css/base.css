@@ -50,17 +50,20 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+  font-size: clamp(2.35rem, 4.6vw, 4.25rem);
   font-weight: var(--weight-heading);
+  line-height: 1.08;
+  letter-spacing: -0.028em;
 }
 
 h2 {
-  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  font-size: clamp(1.65rem, 2.9vw, 2.6rem);
   font-weight: var(--weight-heading);
+  line-height: 1.14;
 }
 
 h3 {
-  font-size: 1.125rem;
+  font-size: clamp(1.125rem, 1.3vw, 1.3rem);
   font-weight: var(--weight-subtitle);
 }
 
@@ -92,9 +95,9 @@ p {
 .eyebrow {
   margin-bottom: var(--space-2);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: var(--weight-label);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-gold);
 }
@@ -189,6 +192,26 @@ p {
   font-size: 0.9rem;
 }
 
+.btn[hidden],
 .load-error[hidden] {
   display: none;
+}
+
+.error-page {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.error-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-width: 40rem;
+}
+
+.error-lead {
+  max-width: 48ch;
+  font-size: 1.05rem;
 }

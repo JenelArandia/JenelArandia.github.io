@@ -11,6 +11,8 @@
         title: project.modalTitle,
         stack: project.domain,
         url: project.url,
+        repoUrl: project.repoUrl || '',
+        tech: project.tech || [],
         imageSrc: project.imageSrc,
         imageAlt: project.imageAlt,
         problem: project.problem,
@@ -106,7 +108,9 @@
       problem: document.getElementById('modal-problem'),
       solution: document.getElementById('modal-solution'),
       ai: document.getElementById('modal-ai'),
+      tech: document.getElementById('modal-tech'),
       stack: document.getElementById('modal-stack'),
+      repoLink: document.getElementById('modal-repo-link'),
       liveLink: document.getElementById('modal-live-link'),
     };
 
@@ -123,7 +127,20 @@
       if (fields.problem) fields.problem.textContent = study.problem;
       if (fields.solution) fields.solution.textContent = study.solution;
       if (fields.ai) fields.ai.textContent = study.ai;
+      if (fields.tech) {
+        fields.tech.textContent = '';
+        (study.tech || []).forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          fields.tech.appendChild(li);
+        });
+      }
       if (fields.stack) fields.stack.textContent = study.stack;
+      if (fields.repoLink) {
+        const hasRepo = Boolean(study.repoUrl);
+        fields.repoLink.hidden = !hasRepo;
+        if (hasRepo) fields.repoLink.setAttribute('href', study.repoUrl);
+      }
       if (fields.liveLink) fields.liveLink.setAttribute('href', study.url);
 
       dialog.showModal();
@@ -168,45 +185,6 @@
     });
   };
 
-  const initScrollSpy = () => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const navLinks = Array.from(document.querySelectorAll('#site-nav a[href^="#"]'));
-    if (!navLinks.length) return;
-
-    const linkById = new Map();
-    navLinks.forEach((link) => {
-      const id = (link.getAttribute('href') || '').slice(1);
-      if (id) linkById.set(id, link);
-    });
-
-    const setActive = (activeId) => {
-      navLinks.forEach((link) => {
-        const isCurrent = link === linkById.get(activeId);
-        link.classList.toggle('is-active', isCurrent);
-        if (isCurrent) {
-          link.setAttribute('aria-current', 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
-    };
-
-    const sections = ['top', ...linkById.keys()]
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting);
-        if (!visible) return;
-        setActive(visible.target.id === 'top' ? '' : visible.target.id);
-      },
-      { rootMargin: '-30% 0px -60% 0px', threshold: 0 }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-  };
-
   const initFooterYear = () => {
     const yearEl = document.getElementById('current-year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -230,12 +208,16 @@
     }
 
     initNavigation();
-    initScrollSpy();
+    if (typeof window.initPageStage === 'function') {
+      window.initPageStage();
+    }
     initProjectFilter();
     initCaseModal(buildStudyMap(data.projects));
     initCopyEmail();
     initFooterYear();
-    scrollToHashIfPresent();
+    if (!window.matchMedia('(min-width: 901px) and (min-height: 600px)').matches) {
+      scrollToHashIfPresent();
+    }
   };
 
   document.addEventListener('DOMContentLoaded', () => {

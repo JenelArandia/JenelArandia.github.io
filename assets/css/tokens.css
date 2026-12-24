@@ -47,7 +47,7 @@
   --radius-lg: 18px;
 
   /* Layout & Motion */
-  --container-max: 68rem;
+  --container-max: 78rem;
   --transition-fast: 150ms ease;
   --transition-base: 200ms ease;
 }

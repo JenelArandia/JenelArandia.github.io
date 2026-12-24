@@ -8,6 +8,10 @@
   <meta property="og:title" content="Jenel Arandia — AI-Assisted Web Developer">
   <meta property="og:description" content="Web developer combining core engineering fundamentals with disciplined AI-assisted workflows.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/images/profile.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
 
   <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
   <link rel="stylesheet" href="assets/vendor/fontawesome/css/fontawesome.min.css">
@@ -18,26 +22,43 @@
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/sections.css">
+  <link rel="stylesheet" href="assets/css/stage.css">
 </head>
 <body>
   <div data-include="sections/header.html"></div>
 
-  <main id="main-content">
+  <main class="stage" id="main-content">
     <p class="load-error container" id="app-error" role="alert" hidden></p>
-    <div data-include="sections/hero.html"></div>
-    <div data-include="sections/partner.html"></div>
-    <div data-include="sections/work.html"></div>
-    <div data-include="sections/workflow.html"></div>
-    <div data-include="sections/skills.html"></div>
-    <div data-include="sections/contact.html"></div>
+
+    <div class="page-view is-active" data-view="top" data-label="Intro">
+      <div data-include="sections/hero.html"></div>
+    </div>
+
+    <div class="page-view page-view-split is-below" data-view="work" data-label="Work">
+      <div data-include="sections/work.html"></div>
+      <div data-include="sections/partner.html"></div>
+    </div>
+
+    <div class="page-view page-view-surface is-below" data-view="workflow" data-label="Workflow">
+      <div data-include="sections/workflow.html"></div>
+    </div>
+
+    <div class="page-view is-below" data-view="skills" data-label="Stack">
+      <div data-include="sections/skills.html"></div>
+    </div>
+
+    <div class="page-view page-view-split page-view-surface is-below" data-view="contact" data-label="Contact">
+      <div data-include="sections/contact.html"></div>
+      <div data-include="sections/footer.html"></div>
+    </div>
   </main>
 
-  <div data-include="sections/footer.html"></div>
   <div data-include="sections/modal.html"></div>
 
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/loader.js" defer></script>
   <script src="assets/js/render.js" defer></script>
+  <script src="assets/js/stage.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>

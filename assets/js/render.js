@@ -43,6 +43,10 @@
     meta.appendChild(createEl('span', 'mono-tag', project.categoryLabel));
     meta.appendChild(createEl('span', 'mono-tag', project.domain));
 
+    const techList = createEl('ul', 'project-tech');
+    techList.setAttribute('aria-label', `${project.title} technologies`);
+    (project.tech || []).forEach((tech) => techList.appendChild(createEl('li', '', tech)));
+
     const actions = createEl('div', 'project-actions');
     const liveLink = createEl('a', 'btn btn-secondary btn-sm');
     liveLink.href = project.url;
@@ -59,7 +63,9 @@
     breakdownBtn.appendChild(createEl('span', '', 'Breakdown'));
 
     actions.append(liveLink, breakdownBtn);
-    body.append(meta, createEl('h3', '', project.title), createEl('p', '', project.summary), actions);
+    body.append(meta, createEl('h3', '', project.title), createEl('p', '', project.summary));
+    if ((project.tech || []).length) body.appendChild(techList);
+    body.appendChild(actions);
     card.append(media, body);
     return card;
   };
@@ -101,11 +107,75 @@
     });
   };
 
+  const renderTimeline = (listId, items, titleKey, orgKey) => {
+    const list = document.getElementById(listId);
+    if (!list) return;
+
+    items.forEach((entry) => {
+      const item = createEl('li', 'timeline-item');
+      const header = createEl('div', 'timeline-header');
+      header.append(
+        createEl('h3', '', entry[titleKey] || ''),
+        createEl('span', 'mono-tag timeline-period', entry.period || '')
+      );
+      item.append(
+        header,
+        createEl('p', 'timeline-org', entry[orgKey] || ''),
+        createEl('p', '', entry.summary || '')
+      );
+      list.appendChild(item);
+    });
+  };
+
+  const renderProfile = (profile) => {
+    if (!profile) return;
+
+    const locationEl = document.getElementById('contact-location-text');
+    if (locationEl && (profile.location || profile.availability)) {
+      locationEl.textContent = [profile.location, profile.availability].filter(Boolean).join(' \u00B7 ');
+    }
+
+    const emailLink = document.getElementById('contact-email-link');
+    const copyBtn = document.getElementById('copy-email-btn');
+    if (profile.email) {
+      if (emailLink) emailLink.setAttribute('href', `mailto:${profile.email}`);
+      if (copyBtn) copyBtn.dataset.email = profile.email;
+    }
+
+    const cvLink = document.getElementById('contact-cv-link');
+    if (cvLink) {
+      const hasCv = Boolean(profile.cvUrl);
+      cvLink.hidden = !hasCv;
+      if (hasCv) cvLink.setAttribute('href', profile.cvUrl);
+    }
+
+    const socialsList = document.getElementById('contact-socials');
+    if (socialsList && Array.isArray(profile.socials)) {
+      socialsList.textContent = '';
+      profile.socials.forEach((social) => {
+        if (!social.url) return;
+        const li = document.createElement('li');
+        const link = createEl('a', 'social-link');
+        link.href = social.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const icon = createEl('i', social.icon || 'fa-solid fa-arrow-up-right-from-square');
+        icon.setAttribute('aria-hidden', 'true');
+        link.append(icon, createEl('span', '', social.label));
+        li.appendChild(link);
+        socialsList.appendChild(li);
+      });
+    }
+  };
+
   window.renderPortfolioSections = (data) => {
     if (!data) return;
     renderFilters(data.filters || []);
     renderProjects(data.projects || []);
     renderWorkflow(data.workflow || []);
     renderSkills(data.skills || []);
+    renderTimeline('experience-list', data.experience || [], 'role', 'org');
+    renderTimeline('education-list', data.education || [], 'degree', 'school');
+    renderProfile(data.profile);
   };
 })();
