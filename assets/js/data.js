@@ -2,15 +2,15 @@
 
 window.PORTFOLIO_DATA = {
   profile: {
-    email: 'hello@jenelarandia.dev',
+    email: 'jenelarandia.dev@gmail.com',
     location: 'Philippines',
     timezone: 'Asia/Manila',
     availabilityBadge: 'Available for opportunities',
     availabilityShort: 'Full-time & Freelance',
     cvUrl: 'assets/docs/Jenel-Arandia-CV.pdf',
     socials: [
-      { label: 'GitHub', url: 'https://github.com/Arandia-Jenel', logo: 'assets/vendor/tech/github.svg', color: '#F4F1EA' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jenel-arandia', logo: 'assets/vendor/tech/linkedin.svg', color: '#4A9EEB' },
+      { label: 'GitHub', url: 'https://github.com/JenelArandia', logo: 'assets/vendor/tech/github.svg', color: '#F4F1EA' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jenelarandia/', logo: 'assets/vendor/tech/linkedin.svg', color: '#4A9EEB' },
     ],
   },
   filters: [
