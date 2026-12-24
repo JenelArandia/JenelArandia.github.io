@@ -217,6 +217,30 @@
 
     let touchGesture = null;
 
+    const tryCompleteTouchSwipe = (clientX, clientY, gesture) => {
+      if (!gesture || gesture.triggered) return false;
+      const dx = clientX - gesture.startX;
+      const dy = clientY - gesture.startY;
+      const elapsed = Date.now() - gesture.startTime;
+
+      if (elapsed > SWIPE_MAX_DURATION_MS) return false;
+      if (Math.abs(dy) < SWIPE_THRESHOLD) return false;
+      if (Math.abs(dy) <= Math.abs(dx) * 1.35) return false;
+
+      const direction = dy < 0 ? 1 : -1;
+      const startedAtEdge = direction > 0 ? gesture.wasAtBottom : gesture.wasAtTop;
+      const currentView = views[activeIndex];
+      if (!startedAtEdge || !canLeaveViewEdge(currentView, direction)) return false;
+
+      gesture.triggered = true;
+      const motion = window.PORTFOLIO_MOTION;
+      if (motion?.setLastPointer) {
+        motion.setLastPointer(clientX, clientY);
+      }
+      stepPage(direction);
+      return true;
+    };
+
     window.addEventListener(
       'touchstart',
       (event) => {
@@ -229,10 +253,25 @@
         touchGesture = {
           startX: touch.clientX,
           startY: touch.clientY,
+          lastX: touch.clientX,
+          lastY: touch.clientY,
           startTime: Date.now(),
           wasAtTop: canLeaveViewEdge(currentView, -1),
           wasAtBottom: canLeaveViewEdge(currentView, 1),
+          triggered: false,
         };
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'touchmove',
+      (event) => {
+        if (!touchGesture || touchGesture.triggered || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        touchGesture.lastX = touch.clientX;
+        touchGesture.lastY = touch.clientY;
+        tryCompleteTouchSwipe(touch.clientX, touch.clientY, touchGesture);
       },
       { passive: true }
     );
@@ -240,29 +279,12 @@
     window.addEventListener(
       'touchend',
       (event) => {
-        if (!touchGesture || !event.changedTouches.length) return;
+        if (!touchGesture) return;
         const gesture = touchGesture;
         touchGesture = null;
-
+        if (gesture.triggered || !event.changedTouches.length) return;
         const touch = event.changedTouches[0];
-        const dx = touch.clientX - gesture.startX;
-        const dy = touch.clientY - gesture.startY;
-        const elapsed = Date.now() - gesture.startTime;
-
-        if (elapsed > SWIPE_MAX_DURATION_MS) return;
-        if (Math.abs(dy) < SWIPE_THRESHOLD) return;
-        if (Math.abs(dy) <= Math.abs(dx) * 1.35) return;
-
-        const direction = dy < 0 ? 1 : -1;
-        const startedAtEdge = direction > 0 ? gesture.wasAtBottom : gesture.wasAtTop;
-        const currentView = views[activeIndex];
-        if (!startedAtEdge || !canLeaveViewEdge(currentView, direction)) return;
-
-        const motion = window.PORTFOLIO_MOTION;
-        if (motion?.setLastPointer) {
-          motion.setLastPointer(touch.clientX, touch.clientY);
-        }
-        stepPage(direction);
+        tryCompleteTouchSwipe(touch.clientX, touch.clientY, gesture);
       },
       { passive: true }
     );
@@ -270,7 +292,12 @@
     window.addEventListener(
       'touchcancel',
       () => {
+        if (!touchGesture) return;
+        const gesture = touchGesture;
         touchGesture = null;
+        if (!gesture.triggered) {
+          tryCompleteTouchSwipe(gesture.lastX, gesture.lastY, gesture);
+        }
       },
       { passive: true }
     );

@@ -295,24 +295,24 @@
         const overlayAnim = upperView.animate(
           isOpen
             ? [
-                { opacity: 0, transform: 'scale(0.12)' },
-                { opacity: 1, transform: 'scale(1)' },
+                { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.84)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
               ]
             : [
-                { opacity: 1, transform: 'scale(1)' },
-                { opacity: 0, transform: 'scale(0.12)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+                { opacity: 0, transform: 'translate3d(0, 0, 0) scale(0.84)' },
               ],
           timing
         );
         const underlayAnim = lowerView.animate(
           isOpen
             ? [
-                { opacity: 1, transform: 'scale(1)' },
-                { opacity: 0.55, transform: 'scale(1.04)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+                { opacity: 0.55, transform: 'translate3d(0, 0, 0) scale(1.04)' },
               ]
             : [
-                { opacity: 0.55, transform: 'scale(1.04)' },
-                { opacity: 1, transform: 'scale(1)' },
+                { opacity: 0.55, transform: 'translate3d(0, 0, 0) scale(1.04)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
               ],
           timing
         );
@@ -565,7 +565,7 @@
     const onTouchMove = (event) => {
       if (!event.touches.length) return;
       const touch = event.touches[0];
-      showAt(touch.clientX, touch.clientY, false);
+      showAt(touch.clientX, touch.clientY, true);
     };
 
     const hideLight = () => {
@@ -579,7 +579,7 @@
       hideTimer = window.setTimeout(() => {
         light.classList.remove('is-visible');
         hideTimer = 0;
-      }, 260);
+      }, 320);
     };
 
     if ('PointerEvent' in window) {
