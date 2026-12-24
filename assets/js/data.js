@@ -4,11 +4,13 @@ window.PORTFOLIO_DATA = {
   profile: {
     email: 'hello@jenelarandia.dev',
     location: 'Philippines',
-    availability: 'Open for full-time & freelance web roles',
+    timezone: 'Asia/Manila',
+    availabilityBadge: 'Available for opportunities',
+    availabilityShort: 'Full-time & Freelance',
     cvUrl: 'assets/docs/Jenel-Arandia-CV.pdf',
     socials: [
-      { label: 'GitHub', url: 'https://github.com/Arandia-Jenel', icon: 'fa-solid fa-code-branch' },
-      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jenel-arandia', icon: 'fa-solid fa-arrow-up-right-from-square' },
+      { label: 'GitHub', url: 'https://github.com/Arandia-Jenel', logo: 'assets/vendor/tech/github.svg', color: '#F4F1EA' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jenel-arandia', logo: 'assets/vendor/tech/linkedin.svg', color: '#4A9EEB' },
     ],
   },
   filters: [
@@ -26,19 +28,18 @@ window.PORTFOLIO_DATA = {
       domain: 'checkapp.now',
       title: 'CheckApp',
       modalTitle: 'CheckApp',
+      tagline: 'Telemedicine, appointment booking & health records.',
       summary:
-        'Digital health and telemedicine platform connecting patients, licensed doctors, and healthcare facilities for online appointments and health record tracking.',
+        'Digital health platform connecting patients, licensed doctors, and clinics in one portal.',
       url: 'https://checkapp.now/',
       repoUrl: '',
-      tech: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI'],
+      tech: ['PHP', 'MySQL', 'JavaScript', 'PHPMailer', 'QR & Charts'],
       imageSrc: 'assets/images/projects/CheckApp.png',
       imageAlt: 'CheckApp digital health and appointment platform preview',
-      problem:
-        'Patients, doctors, and clinics need a single place to schedule consultations and keep medical visits organized without long clinic queues.',
       solution:
-        'Supports multi-role accounts (patients, practitioners, and healthcare facilities), online and face-to-face appointment booking, and personal health record tracking.',
+        'Multi-role dashboards for patients, practitioners, and facilities with online or in-person booking and personal medical records.',
       ai:
-        'Delivered with clean UI hierarchy and AI-assisted iteration—manually verified for responsive forms, role flows, and accessible contrast.',
+        'Structured around clear form flows, role-based access boundaries, and WCAG-verified contrast across desktop and mobile.',
     },
     {
       id: 'timeman',
@@ -47,20 +48,18 @@ window.PORTFOLIO_DATA = {
       modalCategory: 'Productivity & Time Tracking',
       domain: 'timeman.works',
       title: 'Time M.A.N.',
-      modalTitle: 'Time M.A.N. (Time Manager & Noter)',
+      tagline: 'Browser-based time tracking, scheduling & 3D Three.js virtual office.',
       summary:
-        'Web-based time manager and noter for individuals and remote teams to log work hours, track task priorities, and monitor schedules and reports.',
+        'Browser-based time tracker and team workspace built for remote teams and freelancers.',
       url: 'https://timeman.works/index.php',
       repoUrl: '',
-      tech: ['PHP', 'MySQL', 'JavaScript', 'CSS3'],
+      tech: ['PHP', 'MySQL', 'Three.js', 'JavaScript', 'CSS3'],
       imageSrc: 'assets/images/projects/Timeman.png',
       imageAlt: 'Time M.A.N. web time-tracking and productivity platform preview',
-      problem:
-        'Remote teams, freelancers, and managers need browser-based time logging and task visibility without installing desktop trackers or extensions.',
       solution:
-        'Provides web-based work-hour logging, task priority monitoring, company department/schedule settings, and productivity reporting.',
+        'Work-hour logging, task priority tracking, department schedules, reporting, and a Three.js 3D virtual office in the Workplace section.',
       ai:
-        'Built in partnership with ImagineTech Solutions, combining structured PHP/web workflows with AI-accelerated UI refinement and manual QA.',
+        'Combines structured PHP/MySQL workflows with an interactive WebGL workspace tested carefully for smooth browser performance.',
     },
     {
       id: 'megamanpower',
@@ -69,72 +68,156 @@ window.PORTFOLIO_DATA = {
       modalCategory: 'Recruitment & Applicant Portal',
       domain: 'megamanpower.app',
       title: 'Mega Manpower Portal',
-      modalTitle: 'Mega Manpower Portal',
+      tagline: 'Jobseeker profiles, document intake & status tracking.',
       summary:
-        'Recruitment and applicant portal enabling jobseekers to register, manage profiles and documents, and track local and overseas job applications.',
+        'Digital recruitment gateway for local and overseas jobseekers across industries.',
       url: 'https://megamanpower.app/',
       repoUrl: '',
-      tech: ['HTML5', 'CSS3', 'JavaScript', 'Portal UI'],
+      tech: ['PHP', 'MySQL', 'JavaScript', 'PHPMailer', 'PDF Export'],
       imageSrc: 'assets/images/projects/Migs.jpg',
       imageAlt: 'Mega Manpower applicant and recruitment portal preview',
-      problem:
-        'Jobseekers applying for local and overseas roles need a clear digital gateway to manage profiles, submit documents, and monitor application status.',
+      imagePosition: 'left top',
       solution:
-        'Centralizes applicant sign-up, control panel profile management, job lookup across industries, and real-time recruitment status tracking.',
+        'Applicant registration, profile and document management, industry job search, and live recruitment status updates.',
       ai:
-        'Focused on mobile usability, clean form validation, and fast AI-assisted iteration backed by thorough manual review.',
+        'Prioritized mobile-first usability, strict form and file validation, and clean PDF/email intake pipelines.',
     },
   ],
   workflow: [
     {
       num: '01',
-      title: 'Define Structure & Rules First',
+      icon: 'fa-solid fa-diagram-project',
+      title: 'Plan & Architect',
       summary:
-        'Before prompting, I map the data flow, visual hierarchy, and edge cases so AI generates code inside clear boundaries.',
+        'I define the architecture, data flow, and edge cases before using AI to keep every build focused and structured.',
     },
     {
       num: '02',
-      title: 'Iterate Quickly on UI & Boilerplate',
+      icon: 'fa-solid fa-code',
+      title: 'Generate & Iterate',
       summary:
-        'I use AI assistants to scaffold repetitive markup, responsive layouts, and test cases rapidly, keeping focus on real logic.',
+        'I use AI to speed up repetitive setup, UI prototypes, and test cases while keeping full control over core logic.',
     },
     {
       num: '03',
-      title: 'Audit, Simplify & Verify Manually',
+      icon: 'fa-solid fa-shield-halved',
+      title: 'Review & Refine',
       summary:
-        'Every diff is inspected for contrast, SQL/XSS safety, dead states, and readability—removing anything I cannot explain from memory.',
+        'I review, test, and refine generated code for security, accessibility, and maintainability—shipping only what I understand.',
+    },
+  ],
+  auditSamples: [
+    {
+      key: 'php',
+      label: 'PHP',
+      draft:
+        "$id = $_GET['id'];\n$res = mysqli_query($conn, \"SELECT * FROM users WHERE id = $id\");\necho json_encode(mysqli_fetch_assoc($res));",
+      reviewed:
+        "$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);\nif (!$id) { http_response_code(400); exit; }\n$stmt = $pdo->prepare('SELECT id, name, role FROM users WHERE id = ?');\n$stmt->execute([$id]);\necho json_encode($stmt->fetch(PDO::FETCH_ASSOC));",
+      takeaway:
+        'Replaces raw SQL interpolation and SELECT * with typed input validation, prepared statements, and explicit columns.',
+    },
+    {
+      key: 'mysql',
+      label: 'MySQL',
+      draft:
+        "SELECT * FROM orders\nWHERE status = 'pending'\nORDER BY created_at DESC;",
+      reviewed:
+        "SELECT id, total_cents, created_at\nFROM orders\nWHERE tenant_id = ? AND status = 'pending'\nORDER BY created_at DESC\nLIMIT 50;",
+      takeaway:
+        'Replaces unbounded SELECT * with explicit columns, tenant-scoped parameterized filtering, and a LIMIT 50 cap ready for composite indexing.',
+    },
+    {
+      key: 'js',
+      label: 'JavaScript',
+      draft:
+        "fetch('/api/orders.php')\n  .then(res => res.json())\n  .then(data => renderOrders(data));",
+      reviewed:
+        "try {\n  const res = await fetch('/api/orders.php');\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  renderOrders(await res.json());\n} catch { showInlineError('Could not load orders.'); }",
+      takeaway:
+        'Guards against HTTP 4xx/5xx responses and silent network failures with explicit status checks and an inline error state.',
+    },
+    {
+      key: 'css',
+      label: 'CSS',
+      draft:
+        ".cta-btn {\n  background: #ffd700; color: #ffffff;\n  padding: 8px 14px; border-radius: 99px;\n}",
+      reviewed:
+        ".btn-primary {\n  background: var(--accent-gold); color: var(--text-on-gold);\n  min-height: 44px; padding: var(--space-2) var(--space-4);\n  border-radius: var(--radius-sm);\n}",
+      takeaway:
+        'Fixes failing white-on-gold contrast (to 9.5:1 AAA obsidian-on-gold), enforces 44px touch targets, and centralizes design tokens.',
     },
   ],
   skills: [
     {
       group: 'Frontend & UI',
-      items: ['Semantic HTML5', 'CSS Grid & Flexbox', 'Design Tokens', 'Vanilla JavaScript', 'WCAG Contrast & A11y'],
+      icon: 'fa-solid fa-layer-group',
+      core: [
+        { name: 'HTML5', logo: 'assets/vendor/tech/html5.svg', color: '#E34F26', url: 'https://developer.mozilla.org/en-US/docs/Web/HTML' },
+        { name: 'CSS3', logo: 'assets/vendor/tech/css.svg', color: '#3B9EFF', url: 'https://developer.mozilla.org/en-US/docs/Web/CSS' },
+        { name: 'JavaScript', logo: 'assets/vendor/tech/javascript.svg', color: '#F7DF1E', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript' },
+        { name: 'Bootstrap 5', logo: 'assets/vendor/tech/bootstrap.svg', color: '#A277FF', url: 'https://getbootstrap.com/' },
+        { name: 'Three.js', logo: 'assets/vendor/tech/threedotjs.svg', color: '#F4F1EA', url: 'https://threejs.org/' },
+      ],
+      capabilities: [
+        'Responsive layouts (Grid & Flexbox)',
+        'Interactive 3D scenes & virtual workspaces',
+        'Chart.js, DataTables, Leaflet maps & WCAG UI',
+      ],
     },
     {
-      group: 'Backend & Data',
-      items: ['PHP', 'MySQL & Prepared SQL', 'HTTP & REST APIs', 'CSRF & Input Validation'],
+      group: 'Backend & Database',
+      icon: 'fa-solid fa-database',
+      core: [
+        { name: 'PHP', logo: 'assets/vendor/tech/php.svg', color: '#8E92D6', url: 'https://www.php.net/' },
+        { name: 'MySQL', logo: 'assets/vendor/tech/mysql.svg', color: '#5AA0D6', url: 'https://www.mysql.com/' },
+        { name: 'Apache', logo: 'assets/vendor/tech/apache.svg', color: '#E85D63', url: 'https://httpd.apache.org/' },
+        { name: 'Composer', logo: 'assets/vendor/tech/composer.svg', color: '#C89B6E', url: 'https://getcomposer.org/' },
+      ],
+      capabilities: [
+        'REST APIs & prepared SQL (PDO / mysqli)',
+        'Authentication, RBAC & CSRF protection',
+        'MIME file validation & WebP optimization',
+      ],
     },
     {
-      group: 'Workflow & AI',
-      items: ['Git & Atomic Commits', 'AI Pair Programming', 'Prompt Specification', 'Manual Code Audits'],
+      group: 'Tools & Integrations',
+      icon: 'fa-solid fa-plug',
+      core: [
+        { name: 'Git', logo: 'assets/vendor/tech/git.svg', color: '#F05032', url: 'https://git-scm.com/' },
+        { name: 'GitHub', logo: 'assets/vendor/tech/github.svg', color: '#F4F1EA', url: 'https://github.com/' },
+        { name: 'PHPMailer', icon: 'fa-solid fa-envelope', color: '#D4AF37', url: 'https://github.com/PHPMailer/PHPMailer' },
+        { name: 'cURL', logo: 'assets/vendor/tech/curl.svg', color: '#5BB5E6', url: 'https://curl.se/' },
+      ],
+      capabilities: [
+        'Payment gateway integrations',
+        'SMTP transactional email workflows',
+        'QR code, PDF & Excel exports',
+      ],
     },
   ],
   experience: [
     {
-      period: 'Present',
+      period: 'Current',
+      isCurrent: true,
       role: 'Web Developer',
-      org: 'In Partnership with ImagineTech Solutions',
+      org: 'ImagineTech Solutions · Partnership',
       summary:
-        'Builds and refines production web platforms (CheckApp, Time M.A.N., Mega Manpower) with clean UI hierarchy, PHP/SQL workflows, and manually audited AI-assisted delivery.',
+        'I develop and maintain production web applications with responsive interfaces and PHP/MySQL backends, reviewing and testing code before deployment.',
+      projects: [
+        { label: 'CheckApp', href: '#work' },
+        { label: 'Time M.A.N.', href: '#work' },
+        { label: 'Mega Manpower', href: '#work' },
+      ],
     },
   ],
   education: [
     {
-      period: 'Degree / Year',
-      degree: 'B.S. in Information Technology / Computer Science',
-      school: 'Your University or College',
+      period: '2021 - 2025',
+      degree: 'B.S. in Information Technology',
+      school: 'Baliuag Polytechnic College',
       summary:
-        'Focused on web engineering fundamentals, relational databases, software design, and responsive interfaces.',
+        'Studied software engineering, relational database design, networking, and web systems architecture.',
     },
   ],
 };

@@ -3,9 +3,40 @@
     <div class="section-header">
       <div>
         <p class="eyebrow">AI-Assisted Workflow</p>
-        <h2 id="workflow-heading">How AI accelerates my work without cutting corners</h2>
+        <h2 id="workflow-heading">How I build with AI</h2>
+        <p class="section-intro">I use AI to accelerate delivery while taking full ownership of architecture, security, and every line of code I ship.</p>
       </div>
     </div>
+
     <ol class="workflow-grid" id="workflow-grid"></ol>
+
+    <div class="audit-panel" id="audit-panel" aria-label="AI draft versus reviewed code comparison">
+      <div class="audit-header">
+        <div class="audit-title-group">
+          <span class="mono-tag audit-eyebrow">Code Audit Example</span>
+          <span class="audit-subtitle">Before &amp; after manual review</span>
+        </div>
+        <div class="audit-tabs" id="audit-tabs" role="tablist" aria-label="Code comparison language"></div>
+      </div>
+
+      <div class="audit-grid">
+        <div class="audit-col">
+          <p class="audit-col-label audit-label-draft">AI-Generated Draft</p>
+          <pre class="audit-code"><code id="audit-draft-code"></code></pre>
+        </div>
+        <div class="audit-col audit-col-reviewed">
+          <p class="audit-col-label audit-label-reviewed">My Reviewed Code</p>
+          <pre class="audit-code"><code id="audit-reviewed-code"></code></pre>
+        </div>
+      </div>
+
+      <p class="audit-takeaway" aria-live="polite">
+        <i class="fa-solid fa-lightbulb audit-takeaway-icon" aria-hidden="true"></i>
+        <span>
+          <strong class="audit-takeaway-label">What changed &mdash;</strong>
+          <span id="audit-takeaway"></span>
+        </span>
+      </p>
+    </div>
   </div>
 </section>
