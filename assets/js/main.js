@@ -48,16 +48,20 @@
     if (!filterButtons.length || !projectCards.length) return;
 
     const applyFilter = (category) => {
-      let visibleCount = 0;
+      const visibleCards = [];
 
       projectCards.forEach((card) => {
         const isMatch = category === 'all' || card.dataset.category === category;
         card.hidden = !isMatch;
-        if (isMatch) visibleCount += 1;
+        if (isMatch) visibleCards.push(card);
       });
 
+      if (window.PORTFOLIO_MOTION?.animateFilterReveal) {
+        window.PORTFOLIO_MOTION.animateFilterReveal(visibleCards);
+      }
+
       if (statusEl) {
-        statusEl.textContent = `Showing ${visibleCount} of ${projectCards.length} projects`;
+        statusEl.textContent = `Showing ${visibleCards.length} of ${projectCards.length} projects`;
       }
     };
 
@@ -114,6 +118,25 @@
           card.querySelector('.project-media-trigger')?.focus();
         });
       }
+    });
+
+    document.addEventListener('click', (event) => {
+      const jumper = event.target.closest('[data-project-jump]');
+      if (!jumper) return;
+
+      const projectId = jumper.dataset.projectJump || '';
+      const targetCard = cards.find((card) => card.dataset.projectId === projectId);
+      if (!targetCard) return;
+
+      const allFilterBtn = document.querySelector('.filter-pill[data-filter="all"]');
+      if (allFilterBtn && !allFilterBtn.classList.contains('is-active')) {
+        allFilterBtn.click();
+      }
+
+      closeAll(targetCard);
+      setCardOpen(targetCard, true);
+      targetCard.classList.add('is-highlight-pulse');
+      window.setTimeout(() => targetCard.classList.remove('is-highlight-pulse'), 1100);
     });
 
     document.addEventListener('keydown', (event) => {

@@ -171,28 +171,28 @@ window.PORTFOLIO_DATA = {
       core: [
         { name: 'PHP', logo: 'assets/vendor/tech/php.svg', color: '#8E92D6', url: 'https://www.php.net/' },
         { name: 'MySQL', logo: 'assets/vendor/tech/mysql.svg', color: '#5AA0D6', url: 'https://www.mysql.com/' },
-        { name: 'Apache', logo: 'assets/vendor/tech/apache.svg', color: '#E85D63', url: 'https://httpd.apache.org/' },
-        { name: 'Composer', logo: 'assets/vendor/tech/composer.svg', color: '#C89B6E', url: 'https://getcomposer.org/' },
-      ],
-      capabilities: [
-        'REST APIs & prepared SQL (PDO / mysqli)',
-        'Authentication, RBAC & CSRF protection',
-        'MIME file validation & WebP optimization',
-      ],
-    },
-    {
-      group: 'Tools & Integrations',
-      icon: 'fa-solid fa-plug',
-      core: [
-        { name: 'Git', logo: 'assets/vendor/tech/git.svg', color: '#F05032', url: 'https://git-scm.com/' },
-        { name: 'GitHub', logo: 'assets/vendor/tech/github.svg', color: '#F4F1EA', url: 'https://github.com/' },
         { name: 'PHPMailer', icon: 'fa-solid fa-envelope', color: '#D4AF37', url: 'https://github.com/PHPMailer/PHPMailer' },
         { name: 'cURL', logo: 'assets/vendor/tech/curl.svg', color: '#5BB5E6', url: 'https://curl.se/' },
       ],
       capabilities: [
-        'Payment gateway integrations',
-        'SMTP transactional email workflows',
-        'QR code, PDF & Excel exports',
+        'REST APIs, payment gateways & prepared SQL',
+        'Auth, RBAC, CSRF & SMTP email workflows',
+        'MIME file validation & WebP optimization',
+      ],
+    },
+    {
+      group: 'Tools & Server',
+      icon: 'fa-solid fa-plug',
+      core: [
+        { name: 'Git', logo: 'assets/vendor/tech/git.svg', color: '#F05032', url: 'https://git-scm.com/' },
+        { name: 'GitHub', logo: 'assets/vendor/tech/github.svg', color: '#F4F1EA', url: 'https://github.com/' },
+        { name: 'Composer', logo: 'assets/vendor/tech/composer.svg', color: '#C89B6E', url: 'https://getcomposer.org/' },
+        { name: 'Apache', logo: 'assets/vendor/tech/apache.svg', color: '#E85D63', url: 'https://httpd.apache.org/' },
+      ],
+      capabilities: [
+        'Atomic Git workflows & PSR-4 autoloading',
+        'Apache .htaccess routing & header hardening',
+        'QR code, PDF & Excel report exports',
       ],
     },
   ],
@@ -205,9 +205,9 @@ window.PORTFOLIO_DATA = {
       summary:
         'I develop and maintain production web applications with responsive interfaces and PHP/MySQL backends, reviewing and testing code before deployment.',
       projects: [
-        { label: 'CheckApp', href: '#work' },
-        { label: 'Time M.A.N.', href: '#work' },
-        { label: 'Mega Manpower', href: '#work' },
+        { label: 'CheckApp', href: '#work', projectId: 'checkapp' },
+        { label: 'Time M.A.N.', href: '#work', projectId: 'timeman' },
+        { label: 'Mega Manpower', href: '#work', projectId: 'megamanpower' },
       ],
     },
   ],
@@ -215,9 +215,10 @@ window.PORTFOLIO_DATA = {
     {
       period: '2021 - 2025',
       degree: 'B.S. in Information Technology',
-      school: 'Baliuag Polytechnic College',
+      school: 'Baliwag Polytechnic College',
       summary:
         'Studied software engineering, relational database design, networking, and web systems architecture.',
+      highlights: ['Web Systems', 'Relational Databases', 'UI Architecture'],
     },
   ],
 };

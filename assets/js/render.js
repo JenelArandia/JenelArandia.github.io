@@ -107,6 +107,7 @@
   const buildProjectCard = (project) => {
     const card = createEl('article', 'project-card');
     card.dataset.category = project.category;
+    card.dataset.projectId = project.id;
 
     const mediaBtn = createEl('button', 'project-media-trigger');
     mediaBtn.type = 'button';
@@ -301,10 +302,20 @@
           const li = document.createElement('li');
           const link = createEl('a', 'timeline-project-pill', proj.label);
           link.href = proj.href || '#work';
+          if (proj.projectId) link.dataset.projectJump = proj.projectId;
           li.appendChild(link);
           projList.appendChild(li);
         });
         item.appendChild(projList);
+      } else if (Array.isArray(entry.highlights) && entry.highlights.length) {
+        const focusList = createEl('ul', 'timeline-projects');
+        focusList.setAttribute('aria-label', 'Academic focus areas');
+        entry.highlights.forEach((tag) => {
+          const li = document.createElement('li');
+          li.appendChild(createEl('span', 'timeline-project-pill', tag));
+          focusList.appendChild(li);
+        });
+        item.appendChild(focusList);
       }
 
       list.appendChild(item);

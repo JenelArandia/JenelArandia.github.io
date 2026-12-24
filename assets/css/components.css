@@ -176,6 +176,11 @@
   border-color: var(--border-gold);
 }
 
+.project-card.is-highlight-pulse {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px var(--accent-gold-tint);
+}
+
 .project-card[hidden] {
   display: none;
 }

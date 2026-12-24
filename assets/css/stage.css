@@ -95,7 +95,7 @@
     pointer-events: none;
   }
 
-  /* Full-Screen Subpage Views & Directional Depth Transitions */
+  /* Full-Screen Subpage Views & Silky Directional Depth Transitions */
   .page-view {
     position: absolute;
     inset: 0;
@@ -107,11 +107,11 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(36px) scale(0.985);
+    transform: translateY(64px) scale(0.975);
     transition:
-      opacity 300ms ease,
-      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 340ms;
+      opacity 560ms ease,
+      transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 720ms;
   }
 
   .page-view-surface {
@@ -119,11 +119,11 @@
   }
 
   .page-view.is-above {
-    transform: translateY(-36px) scale(0.985);
+    transform: translateY(-64px) scale(0.975);
   }
 
   .page-view.is-below {
-    transform: translateY(36px) scale(0.985);
+    transform: translateY(64px) scale(0.975);
   }
 
   .page-view.is-active {
@@ -133,9 +133,36 @@
     transform: translateY(0) scale(1);
     z-index: 2;
     transition:
-      opacity 300ms ease,
-      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 560ms ease,
+      transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
       visibility 0s linear 0s;
+  }
+
+  /* Hexagon Portrait Portal Layers */
+  .page-view.is-portal-underlay {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    z-index: 1;
+    transition: none;
+  }
+
+  .page-view.is-portal-expanding {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    z-index: 4;
+    transition: none;
+    will-change: clip-path, opacity;
+  }
+
+  .portrait-hex {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+
+  .portrait-hex.is-portal-pulse {
+    transform: scale(1.06);
   }
 
   .page-view > .section {
@@ -183,10 +210,10 @@
   .page-view .contact-editorial > *,
   .page-view .partner-strip {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(22px);
     transition:
-      opacity 260ms ease,
-      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 520ms ease,
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
       border-color var(--transition-base);
   }
 
@@ -202,6 +229,32 @@
   .page-view.is-active .partner-strip {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  /* Keep underlay and overlay page contents crisp and visible during unique clip-path transitions. */
+  .page-view.is-portal-underlay .hero-copy > *,
+  .page-view.is-portal-underlay .portrait-frame,
+  .page-view.is-portal-underlay .section-header,
+  .page-view.is-portal-underlay .project-card,
+  .page-view.is-portal-underlay .workflow-card,
+  .page-view.is-portal-underlay .audit-panel,
+  .page-view.is-portal-underlay .skill-group,
+  .page-view.is-portal-underlay .background-column,
+  .page-view.is-portal-underlay .contact-editorial > *,
+  .page-view.is-portal-underlay .partner-strip,
+  .page-view.is-portal-expanding .hero-copy > *,
+  .page-view.is-portal-expanding .portrait-frame,
+  .page-view.is-portal-expanding .section-header,
+  .page-view.is-portal-expanding .project-card,
+  .page-view.is-portal-expanding .workflow-card,
+  .page-view.is-portal-expanding .audit-panel,
+  .page-view.is-portal-expanding .skill-group,
+  .page-view.is-portal-expanding .background-column,
+  .page-view.is-portal-expanding .contact-editorial > *,
+  .page-view.is-portal-expanding .partner-strip {
+    opacity: 1;
+    transform: translateY(0);
+    transition: none;
   }
 
   .page-view.is-active .workflow-card:hover,
@@ -237,19 +290,66 @@
   .page-view.is-active .background-column:nth-child(2) { transition-delay: 270ms; }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .page-cursor-light {
+    position: fixed;
+    top: -260px;
+    left: -260px;
+    width: 520px;
+    height: 520px;
+    z-index: 30;
+    pointer-events: none;
+    border-radius: 50%;
+    opacity: 0;
+    background: radial-gradient(
+      circle,
+      rgba(212, 175, 55, 0.085) 0%,
+      rgba(212, 175, 55, 0.03) 38%,
+      transparent 70%
+    );
+    will-change: transform;
+    transition: opacity 280ms ease;
+  }
+
+  .page-cursor-light.is-visible {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page-cursor-light {
+    display: none;
+  }
   .stage-progress-fill,
   .stage-cue,
   .stage-cue i {
     transition: none;
   }
 
+  /* Keep a gentle non-spatial opacity cross-fade while disabling all sliding motion. */
+  .page-view {
+    transform: none;
+    transition:
+      opacity 240ms ease,
+      visibility 0s linear 240ms;
+  }
+
+  .page-view.is-above,
+  .page-view.is-below,
+  .page-view.is-active {
+    transform: none;
+  }
+
+  .page-view.is-active {
+    transition:
+      opacity 240ms ease,
+      visibility 0s linear 0s;
+  }
+
   .stage-cue:hover i,
   .page-view.is-active .workflow-card:hover,
   .page-view.is-active .skill-group:hover,
   .workflow-card:hover .workflow-icon,
-  .page-view,
-  .page-view.is-active,
   .page-view .hero-copy > *,
   .page-view .portrait-frame,
   .page-view .section-header,

@@ -182,6 +182,55 @@ p {
   color: var(--text-primary);
 }
 
+/* Kinetic Slot-Roll Text Hover */
+.roll-mask {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.roll-track {
+  position: relative;
+  display: block;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roll-track::after {
+  content: attr(data-roll);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .roll-track,
+  .btn:focus-visible .roll-track,
+  .stage-cue:hover .roll-track,
+  .stage-cue:focus-visible .roll-track,
+  .back-to-top:hover .roll-track,
+  .back-to-top:focus-visible .roll-track {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-track {
+    transition: none;
+  }
+
+  .btn:hover .roll-track,
+  .btn:focus-visible .roll-track,
+  .stage-cue:hover .roll-track,
+  .stage-cue:focus-visible .roll-track,
+  .back-to-top:hover .roll-track,
+  .back-to-top:focus-visible .roll-track {
+    transform: none;
+  }
+}
+
 .load-error {
   margin-block: var(--space-5);
   padding: var(--space-3) var(--space-4);

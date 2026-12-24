@@ -6,7 +6,7 @@
   const STAGE_QUERY = '(min-width: 901px) and (min-height: 600px)';
   const INTERACTIVE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
   const WHEEL_THRESHOLD = 14;
-  const TRANSITION_COOLDOWN_MS = 650;
+  const TRANSITION_COOLDOWN_MS = 950;
   const INTERNAL_EDGE_PAUSE_MS = 280;
   const SCROLL_EDGE_TOLERANCE = 4;
 
@@ -59,7 +59,11 @@
         if (!isLast) {
           const nextLabel = nextView.dataset.label || 'Next';
           const prefix = index === 0 ? 'Scroll' : 'Next';
-          if (cueTextEl) cueTextEl.textContent = `${prefix} \u00B7 ${nextLabel}`;
+          const cueLabel = `${prefix} \u00B7 ${nextLabel}`;
+          if (cueTextEl) {
+            cueTextEl.textContent = cueLabel;
+            cueTextEl.dataset.roll = cueLabel;
+          }
           cueBtn.setAttribute('aria-label', `Go to ${nextLabel}`);
         }
       }
@@ -89,18 +93,48 @@
       });
     };
 
-    const goToPage = (targetIndex, { syncHash = true, resetScroll = true } = {}) => {
-      const nextIndex = Math.max(0, Math.min(views.length - 1, targetIndex));
-      activeIndex = nextIndex;
-
+    const applyViewClasses = (nextIndex) => {
       views.forEach((view, idx) => {
         view.classList.toggle('is-active', idx === nextIndex);
         view.classList.toggle('is-above', idx < nextIndex);
         view.classList.toggle('is-below', idx > nextIndex);
       });
+    };
+
+    const goToPage = (targetIndex, { syncHash = true, resetScroll = true, animate = true } = {}) => {
+      const prevIndex = activeIndex;
+      const nextIndex = Math.max(0, Math.min(views.length - 1, targetIndex));
+      const motion = window.PORTFOLIO_MOTION;
+
+      if (motion?.cancelPortal) motion.cancelPortal();
+      activeIndex = nextIndex;
 
       if (resetScroll) {
         views[nextIndex].scrollTop = 0;
+      }
+
+      const canAnimateAdjacent =
+        animate &&
+        stageMedia.matches &&
+        motion?.runPageTransition &&
+        Math.abs(nextIndex - prevIndex) === 1;
+
+      if (canAnimateAdjacent) {
+        const isForward = nextIndex > prevIndex;
+        const started = motion.runPageTransition(views, prevIndex, nextIndex, () => {
+          applyViewClasses(activeIndex);
+        });
+        if (!started || isForward) {
+          applyViewClasses(nextIndex);
+        }
+        if (started && motion.animatePageEntrance) {
+          motion.animatePageEntrance(views[nextIndex], isForward ? 180 : 240);
+        }
+      } else {
+        applyViewClasses(nextIndex);
+        if (animate && stageMedia.matches && motion?.animatePageEntrance) {
+          motion.animatePageEntrance(views[nextIndex], 80);
+        }
       }
 
       syncStageInert();
@@ -209,7 +243,15 @@
 
     const initialId = window.location.hash.slice(1);
     const startIndex = indexById.has(initialId) ? indexById.get(initialId) : 0;
-    goToPage(startIndex, { syncHash: false, resetScroll: false });
+    goToPage(startIndex, { syncHash: false, resetScroll: false, animate: false });
+
+    if (stageMedia.matches && window.PORTFOLIO_MOTION?.animatePageEntrance) {
+      window.PORTFOLIO_MOTION.animatePageEntrance(views[startIndex], 40);
+    }
+
+    if (window.PORTFOLIO_MOTION?.initTactileEffects) {
+      window.PORTFOLIO_MOTION.initTactileEffects();
+    }
 
     if (typeof IntersectionObserver !== 'undefined') {
       const mobileSections = ['top', ...mobileNavById.keys()]

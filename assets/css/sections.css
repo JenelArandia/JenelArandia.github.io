@@ -260,6 +260,12 @@
   transform: translateY(-2px);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .workflow-grid:hover .workflow-card:not(:hover) {
+    opacity: 0.68;
+  }
+}
+
 .workflow-card-top {
   display: flex;
   align-items: center;
@@ -371,11 +377,12 @@
 .audit-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  transition: opacity 150ms ease;
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .audit-grid.is-switching {
-  opacity: 0.25;
+  opacity: 0.2;
+  transform: translateY(6px);
 }
 
 .audit-col {
@@ -698,7 +705,7 @@ a.tech-pill:hover .tech-fa-icon {
   transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.timeline-project-pill:hover {
+a.timeline-project-pill:hover {
   border-color: var(--accent-gold);
   color: var(--accent-gold-highlight);
 }
