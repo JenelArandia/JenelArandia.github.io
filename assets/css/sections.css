@@ -613,9 +613,16 @@ a.tech-pill:hover .tech-fa-icon {
 
 .background-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-5);
   margin-top: var(--space-5);
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  max-width: 68rem;
 }
 
 .background-column {
@@ -1146,7 +1153,8 @@ a.timeline-project-pill:hover {
   .project-grid,
   .workflow-grid,
   .skills-grid,
-  .background-grid {
+  .background-grid,
+  .cert-grid {
     grid-template-columns: 1fr;
     gap: var(--space-3);
   }

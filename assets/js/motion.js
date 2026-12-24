@@ -130,27 +130,26 @@
       view.querySelectorAll('.skill-group').forEach((card, i) => {
         runElAnim(card, softRise, { duration: 580, delay: baseDelay + 200 + i * 90 });
       });
-      const bgCols = view.querySelectorAll('.background-column');
-      if (bgCols[0]) {
+      view.querySelectorAll('.background-column').forEach((col, i) => {
+        runElAnim(col, softRise, { duration: 640, delay: baseDelay + 320 + i * 80 });
+      });
+      return;
+    }
+
+    if (id === 'certifications') {
+      runElAnim(view.querySelector('.eyebrow'), softRise, { duration: 480, delay: baseDelay });
+      runElAnim(view.querySelector('h2'), maskRise, { duration: 700, delay: baseDelay + 60 });
+      runElAnim(view.querySelector('.section-intro'), softRise, { duration: 540, delay: baseDelay + 140 });
+      view.querySelectorAll('.cert-card').forEach((card, i) => {
         runElAnim(
-          bgCols[0],
+          card,
           [
-            { opacity: 0, transform: 'translateX(-30px)' },
-            { opacity: 1, transform: 'translateX(0)' },
+            { opacity: 0, transform: 'translate3d(0, 34px, 0) scale(0.96)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
           ],
-          { duration: 660, delay: baseDelay + 340 }
+          { duration: 640, delay: baseDelay + 200 + i * 110 }
         );
-      }
-      if (bgCols[1]) {
-        runElAnim(
-          bgCols[1],
-          [
-            { opacity: 0, transform: 'translateX(30px)' },
-            { opacity: 1, transform: 'translateX(0)' },
-          ],
-          { duration: 660, delay: baseDelay + 340 }
-        );
-      }
+      });
       return;
     }
 
@@ -190,7 +189,7 @@
     }
   };
 
-  const resolvePortalOrigin = (lowerIndex, lowerView, stageRect) => {
+  const resolvePortalOrigin = (lowerIndex, lowerView, stageRect, totalViews) => {
     /* 1 <-> 2: Anchor strictly to the Hero hexagon portrait center when visible on screen. */
     if (lowerIndex === 0) {
       const hexEl = lowerView.querySelector('.portrait-hex');
@@ -213,8 +212,8 @@
       }
     }
 
-    /* 4 <-> 5: Anchor dead-center for the centered editorial finale. */
-    if (lowerIndex === 3) {
+    /* Final transition into Contact: Anchor dead-center for the centered editorial finale. */
+    if (lowerIndex === totalViews - 2) {
       return {
         cx: stageRect.width / 2,
         cy: stageRect.height / 2,
@@ -270,7 +269,7 @@
     if (useGpuOnlyTransitions()) {
       /* 1 <-> 2: Burst Page 2 straight out of (and back into) the Hero hexagonal portrait via transform-origin + scale. */
       if (lowerIndex === 0) {
-        const { cx, cy, pulseEl } = resolvePortalOrigin(0, lowerView, stageRect);
+        const { cx, cy, pulseEl } = resolvePortalOrigin(0, lowerView, stageRect, views.length);
         const duration = isOpen ? 520 : 440;
         const origin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
 
@@ -370,7 +369,7 @@
       return true;
     }
 
-    const { cx, cy, startR, pulseEl } = resolvePortalOrigin(lowerIndex, lowerView, stageRect);
+    const { cx, cy, startR, pulseEl } = resolvePortalOrigin(lowerIndex, lowerView, stageRect, views.length);
     const endR = Math.hypot(Math.max(cx, stageRect.width - cx), Math.max(cy, stageRect.height - cy)) * 1.08;
 
     const smallCircle = `circle(${startR.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;

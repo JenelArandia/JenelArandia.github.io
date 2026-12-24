@@ -204,6 +204,67 @@
     selectSample(samples[0].key);
   };
 
+  const initCertLightbox = (certifications) => {
+    const dialog = document.getElementById('cert-lightbox');
+    const closeBtn = document.getElementById('cert-lightbox-close');
+    const titleEl = document.getElementById('cert-lightbox-title');
+    const issuerEl = document.getElementById('cert-lightbox-issuer');
+    const imgEl = document.getElementById('cert-lightbox-img');
+    const metaEl = document.getElementById('cert-lightbox-meta');
+    if (!dialog || !Array.isArray(certifications) || !certifications.length) return;
+
+    const certById = new Map(certifications.map((cert) => [cert.id, cert]));
+    let lastTrigger = null;
+
+    const closeLightbox = () => {
+      if (dialog.open) dialog.close();
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    };
+
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('.cert-media-trigger[data-cert-id]');
+      if (!trigger) return;
+
+      const cert = certById.get(trigger.dataset.certId || '');
+      if (!cert) return;
+
+      lastTrigger = trigger;
+      if (titleEl) titleEl.textContent = cert.title || '';
+      if (issuerEl) issuerEl.textContent = cert.issuer || '';
+      if (imgEl) {
+        imgEl.setAttribute('width', String(cert.imageWidth || 1200));
+        imgEl.setAttribute('height', String(cert.imageHeight || 813));
+        imgEl.alt = cert.imageAlt || cert.title || '';
+        imgEl.src = cert.imageSrc || '';
+      }
+      if (metaEl) {
+        metaEl.textContent = cert.credentialId
+          ? `Completed ${cert.period} \u00B7 ID: ${cert.credentialId}`
+          : `Completed ${cert.period}`;
+      }
+
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      }
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeLightbox();
+    });
+
+    dialog.addEventListener('close', () => {
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    });
+  };
+
   const initCopyEmail = () => {
     const copyBtn = document.getElementById('copy-email-btn');
     const feedbackEl = document.getElementById('copy-feedback');
@@ -289,6 +350,7 @@
     initProjectFilter();
     initProjectCards();
     initAuditTabs(data.auditSamples || []);
+    initCertLightbox(data.certifications || []);
     initCopyEmail();
     initLocalClock(data.profile?.timezone);
     initFooterYear();

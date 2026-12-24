@@ -168,7 +168,7 @@ window.PORTFOLIO_DATA = {
       capabilities: [
         'Responsive layouts (Grid & Flexbox)',
         'Interactive 3D scenes & virtual workspaces',
-        'Chart.js, DataTables, Leaflet maps & WCAG UI',
+        'Chart.js, DataTables, Leaflet & accessible UI',
       ],
     },
     {
@@ -182,8 +182,8 @@ window.PORTFOLIO_DATA = {
       ],
       capabilities: [
         'REST APIs, payment gateways & prepared SQL',
-        'Auth, RBAC, CSRF & SMTP email workflows',
-        'MIME file validation & WebP optimization',
+        'Authentication, RBAC & SMTP email workflows',
+        'File upload validation & WebP optimization',
       ],
     },
     {
@@ -196,9 +196,9 @@ window.PORTFOLIO_DATA = {
         { name: 'Apache', logo: 'assets/vendor/tech/apache.svg', color: '#E85D63', url: 'https://httpd.apache.org/' },
       ],
       capabilities: [
-        'Atomic Git workflows & PSR-4 autoloading',
+        'Git version control & Composer packages',
         'Apache .htaccess routing & header hardening',
-        'QR code, PDF & Excel report exports',
+        'HMAC webhooks, QR, PDF & Excel exports',
       ],
     },
   ],
@@ -209,12 +209,22 @@ window.PORTFOLIO_DATA = {
       role: 'Web Developer',
       org: 'ImagineTech Solutions · Partnership',
       summary:
-        'I develop and maintain production web applications with responsive interfaces and PHP/MySQL backends, reviewing and testing code before deployment.',
+        'I build, maintain, and harden production PHP/MySQL web apps, reviewing architecture, access controls, and code quality before deployment.',
       projects: [
         { label: 'CheckApp', href: '#work', projectId: 'checkapp' },
         { label: 'Time M.A.N.', href: '#work', projectId: 'timeman' },
         { label: 'Mega Manpower', href: '#work', projectId: 'megamanpower' },
       ],
+    },
+  ],
+  securityPractice: [
+    {
+      period: 'Hardening',
+      title: 'OWASP Top 10',
+      scope: 'Application & Server Defense',
+      summary:
+        'Defend production systems with prepared SQL, output escaping, RBAC, CSRF tokens, rate limits, MIME finfo checks, and Apache security headers.',
+      highlights: ['SQLi & XSS', 'RBAC & CSRF', 'CSP & HSTS', 'Rate Limits', 'MIME finfo'],
     },
   ],
   education: [
@@ -225,6 +235,30 @@ window.PORTFOLIO_DATA = {
       summary:
         'Studied software engineering, relational database design, networking, and web systems architecture.',
       highlights: ['Web Systems', 'Relational Databases', 'UI Architecture'],
+    },
+  ],
+  certifications: [
+    {
+      id: 'cisco-cybersecurity',
+      period: '27 Nov 2024',
+      title: 'Introduction to Cybersecurity',
+      issuer: 'Cisco Networking Academy',
+      credentialId: '9dc3608d-1553-41ed-8dcc-363cedd9969c',
+      imageSrc: 'assets/images/certificates/cisco-cybersecurity.webp',
+      imageWidth: 1200,
+      imageHeight: 813,
+      imageAlt: 'Cisco Networking Academy Introduction to Cybersecurity certificate awarded to Jenel Arandia',
+    },
+    {
+      id: 'cisco-packet-tracer',
+      period: '30 Apr 2024',
+      title: 'Getting Started with Cisco Packet Tracer',
+      issuer: 'Cisco Networking Academy',
+      credentialId: 'f34939c8-9519-488f-a971-159d1f21da68',
+      imageSrc: 'assets/images/certificates/cisco-packet-tracer.webp',
+      imageWidth: 1200,
+      imageHeight: 813,
+      imageAlt: 'Cisco Networking Academy Getting Started with Cisco Packet Tracer certificate awarded to Jenel Arandia',
     },
   ],
 };

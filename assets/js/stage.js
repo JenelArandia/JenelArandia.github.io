@@ -19,6 +19,8 @@
   const matchesQuery = (query) =>
     typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
 
+  const isLightboxOpen = () => Boolean(document.getElementById('cert-lightbox')?.open);
+
   const isTypingTarget = () => {
     const el = document.activeElement;
     if (!el) return false;
@@ -201,7 +203,7 @@
     window.addEventListener(
       'wheel',
       (event) => {
-        if (isInsideInnerScroller(event.target)) return;
+        if (isLightboxOpen() || isInsideInnerScroller(event.target)) return;
         if (Math.abs(event.deltaY) < WHEEL_THRESHOLD) return;
 
         const direction = event.deltaY > 0 ? 1 : -1;
@@ -268,7 +270,7 @@
     window.addEventListener(
       'touchstart',
       (event) => {
-        if (event.touches.length !== 1 || isInsideInnerScroller(event.target)) {
+        if (isLightboxOpen() || event.touches.length !== 1 || isInsideInnerScroller(event.target)) {
           touchGesture = null;
           return;
         }
@@ -365,7 +367,7 @@
     );
 
     document.addEventListener('keydown', (event) => {
-      if (isTypingTarget()) return;
+      if (isLightboxOpen() || isTypingTarget()) return;
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 
       if (event.key === 'Home') {

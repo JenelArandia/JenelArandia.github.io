@@ -39,7 +39,7 @@ body {
   height: 100%;
   background-color: var(--accent-gold);
   transform-origin: left center;
-  transform: scaleX(0.2);
+  transform: scaleX(0.1667);
   transition: transform 1020ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -266,6 +266,7 @@ body {
 .page-view .audit-panel,
 .page-view .skill-group,
 .page-view .background-column,
+.page-view .cert-card,
 .page-view .contact-editorial > *,
 .page-view .partner-strip {
   opacity: 0;
@@ -284,6 +285,7 @@ body {
 .page-view.is-active .audit-panel,
 .page-view.is-active .skill-group,
 .page-view.is-active .background-column,
+.page-view.is-active .cert-card,
 .page-view.is-active .contact-editorial > *,
 .page-view.is-active .partner-strip {
   opacity: 1;
@@ -299,6 +301,7 @@ body {
 .page-view.is-portal-underlay .audit-panel,
 .page-view.is-portal-underlay .skill-group,
 .page-view.is-portal-underlay .background-column,
+.page-view.is-portal-underlay .cert-card,
 .page-view.is-portal-underlay .contact-editorial > *,
 .page-view.is-portal-underlay .partner-strip,
 .page-view.is-portal-expanding .hero-copy > *,
@@ -309,6 +312,7 @@ body {
 .page-view.is-portal-expanding .audit-panel,
 .page-view.is-portal-expanding .skill-group,
 .page-view.is-portal-expanding .background-column,
+.page-view.is-portal-expanding .cert-card,
 .page-view.is-portal-expanding .contact-editorial > *,
 .page-view.is-portal-expanding .partner-strip {
   opacity: 1;
@@ -317,7 +321,8 @@ body {
 }
 
 .page-view.is-active .workflow-card:hover,
-.page-view.is-active .skill-group:hover {
+.page-view.is-active .skill-group:hover,
+.page-view.is-active .cert-card:hover {
   transform: translateY(-2px);
   transition-delay: 0ms;
 }
@@ -345,8 +350,11 @@ body {
 .page-view.is-active .skill-group:nth-child(3) { transition-delay: 200ms; }
 .page-view.is-active .partner-strip,
 .page-view.is-active .audit-panel { transition-delay: 220ms; }
-.page-view.is-active .background-column:nth-child(1) { transition-delay: 220ms; }
-.page-view.is-active .background-column:nth-child(2) { transition-delay: 270ms; }
+.page-view.is-active .background-column:nth-child(1),
+.page-view.is-active .cert-card:nth-child(1) { transition-delay: 110ms; }
+.page-view.is-active .background-column:nth-child(2),
+.page-view.is-active .cert-card:nth-child(2) { transition-delay: 185ms; }
+.page-view.is-active .cert-card:nth-child(3) { transition-delay: 260ms; }
 
 /* Compact tablet & phone stage padding so bottom cue stays legible over scrollable pages. */
 @media (max-width: 900px), (max-height: 680px) {
@@ -501,6 +509,7 @@ body {
   .page-view .audit-panel,
   .page-view .skill-group,
   .page-view .background-column,
+  .page-view .cert-card,
   .page-view .contact-editorial > *,
   .page-view .partner-strip {
     transition: none;

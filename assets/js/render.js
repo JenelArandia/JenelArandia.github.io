@@ -287,11 +287,10 @@
         createEl('h3', '', entry[titleKey] || ''),
         createEl('span', periodClass, entry.period || '')
       );
-      item.append(
-        header,
-        createEl('p', 'timeline-org', entry[orgKey] || ''),
-        createEl('p', 'timeline-summary', entry.summary || '')
-      );
+      item.append(header, createEl('p', 'timeline-org', entry[orgKey] || ''));
+      if (entry.summary) {
+        item.appendChild(createEl('p', 'timeline-summary', entry.summary));
+      }
 
       if (Array.isArray(entry.projects) && entry.projects.length) {
         const projList = createEl('ul', 'timeline-projects');
@@ -307,7 +306,7 @@
         item.appendChild(projList);
       } else if (Array.isArray(entry.highlights) && entry.highlights.length) {
         const focusList = createEl('ul', 'timeline-projects');
-        focusList.setAttribute('aria-label', 'Academic focus areas');
+        focusList.setAttribute('aria-label', 'Key focus areas');
         entry.highlights.forEach((tag) => {
           const li = document.createElement('li');
           li.appendChild(createEl('span', 'timeline-project-pill', tag));
@@ -317,6 +316,45 @@
       }
 
       list.appendChild(item);
+    });
+  };
+
+  const renderCertifications = (certifications) => {
+    const grid = document.getElementById('certifications-grid');
+    if (!grid) return;
+
+    certifications.forEach((cert) => {
+      const card = createEl('article', 'cert-card');
+
+      const mediaBtn = createEl('button', 'cert-media-trigger');
+      mediaBtn.type = 'button';
+      mediaBtn.dataset.certId = cert.id || '';
+      mediaBtn.setAttribute('aria-label', `View ${cert.title} certificate full size`);
+
+      const img = document.createElement('img');
+      img.setAttribute('width', String(cert.imageWidth || 1200));
+      img.setAttribute('height', String(cert.imageHeight || 813));
+      img.decoding = 'async';
+      img.alt = cert.imageAlt || cert.title || '';
+      img.src = cert.imageSrc || '';
+
+      const hint = createEl('span', 'project-hint', 'View Full');
+      hint.setAttribute('aria-hidden', 'true');
+      mediaBtn.append(img, hint);
+
+      const footer = createEl('div', 'cert-footer');
+      const top = createEl('div', 'project-footer-top');
+      top.append(
+        createEl('span', 'mono-tag project-cat', cert.issuer || ''),
+        createEl('span', 'mono-tag', cert.period || '')
+      );
+      footer.append(top, createEl('h3', '', cert.title || ''));
+      if (cert.credentialId) {
+        footer.appendChild(createEl('p', 'cert-id-line', `Cert ID: ${cert.credentialId}`));
+      }
+
+      card.append(mediaBtn, footer);
+      grid.appendChild(card);
     });
   };
 
@@ -400,7 +438,9 @@
     renderWorkflow(data.workflow || [], data.auditSamples || []);
     renderSkills(data.skills || []);
     renderTimeline('experience-list', data.experience || [], 'role', 'org');
+    renderTimeline('security-list', data.securityPractice || [], 'title', 'scope');
     renderTimeline('education-list', data.education || [], 'degree', 'school');
+    renderCertifications(data.certifications || []);
     renderProfile(data.profile);
   };
 })();
