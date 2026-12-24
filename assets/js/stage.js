@@ -1,16 +1,16 @@
-/* Full-screen subpage stage controller: 2px gold hairline, bare scroll cue, wheel/key routing, and mobile sync. */
+/* Universal full-screen subpage stage controller: 2px gold hairline, cue, wheel/key/touch routing. */
 
 (() => {
   'use strict';
 
-  const STAGE_QUERY = '(min-width: 901px) and (min-height: 600px)';
+  const TOUCH_QUERY = '(hover: none)';
   const INTERACTIVE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
   const WHEEL_THRESHOLD = 14;
+  const SWIPE_THRESHOLD = 48;
+  const SWIPE_MAX_DURATION_MS = 700;
   const TRANSITION_COOLDOWN_MS = 950;
   const INTERNAL_EDGE_PAUSE_MS = 280;
   const SCROLL_EDGE_TOLERANCE = 4;
-
-  const isModalOpen = () => Boolean(document.getElementById('case-modal')?.open);
 
   const isTypingTarget = () => {
     const el = document.activeElement;
@@ -18,11 +18,16 @@
     return INTERACTIVE_TAGS.has(el.tagName) || el.isContentEditable;
   };
 
+  const isInsideInnerScroller = (target) => {
+    if (!target || typeof target.closest !== 'function') return false;
+    return Boolean(target.closest('.project-sheet, .audit-code'));
+  };
+
   window.initPageStage = () => {
     const views = Array.from(document.querySelectorAll('.page-view[data-view]'));
     if (!views.length) return;
 
-    const stageMedia = window.matchMedia(STAGE_QUERY);
+    const touchMedia = window.matchMedia(TOUCH_QUERY);
     const indexById = new Map();
     views.forEach((view, index) => {
       const id = view.dataset.view;
@@ -33,19 +38,11 @@
     const cueBtn = document.getElementById('stage-cue');
     const cueTextEl = document.getElementById('stage-cue-text');
 
-    const mobileNavLinks = Array.from(document.querySelectorAll('#site-nav a[href^="#"]'));
-    const mobileNavById = new Map();
-    mobileNavLinks.forEach((link) => {
-      const id = (link.getAttribute('href') || '').slice(1);
-      if (id) mobileNavById.set(id, link);
-    });
-
     let activeIndex = 0;
     let lockedUntil = 0;
     let lastInternalScrollAt = 0;
 
     const syncChrome = (index) => {
-      const activeId = views[index].dataset.view || 'top';
       const nextView = views[index + 1];
 
       if (progressEl) {
@@ -58,7 +55,8 @@
         cueBtn.tabIndex = isLast ? -1 : 0;
         if (!isLast) {
           const nextLabel = nextView.dataset.label || 'Next';
-          const prefix = index === 0 ? 'Scroll' : 'Next';
+          const firstPrefix = touchMedia.matches ? 'Swipe' : 'Scroll';
+          const prefix = index === 0 ? firstPrefix : 'Next';
           const cueLabel = `${prefix} \u00B7 ${nextLabel}`;
           if (cueTextEl) {
             cueTextEl.textContent = cueLabel;
@@ -67,29 +65,16 @@
           cueBtn.setAttribute('aria-label', `Go to ${nextLabel}`);
         }
       }
-
-      const activeMobileLink = activeId === 'top' ? null : mobileNavById.get(activeId) || null;
-      mobileNavLinks.forEach((link) => {
-        const isCurrent = link === activeMobileLink;
-        link.classList.toggle('is-active', isCurrent);
-        if (isCurrent) {
-          link.setAttribute('aria-current', 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
     };
 
     const syncStageInert = () => {
-      const isStage = stageMedia.matches;
+      const focused = document.activeElement;
       views.forEach((view, idx) => {
-        const isInactive = isStage && idx !== activeIndex;
-        view.inert = isInactive;
-        if (isInactive) {
-          view.setAttribute('aria-hidden', 'true');
-        } else {
-          view.removeAttribute('aria-hidden');
+        const isInactive = idx !== activeIndex;
+        if (isInactive && focused && view.contains(focused) && typeof focused.blur === 'function') {
+          focused.blur();
         }
+        view.inert = isInactive;
       });
     };
 
@@ -115,7 +100,6 @@
 
       const canAnimateAdjacent =
         animate &&
-        stageMedia.matches &&
         motion?.runPageTransition &&
         Math.abs(nextIndex - prevIndex) === 1;
 
@@ -132,7 +116,7 @@
         }
       } else {
         applyViewClasses(nextIndex);
-        if (animate && stageMedia.matches && motion?.animatePageEntrance) {
+        if (animate && motion?.animatePageEntrance) {
           motion.animatePageEntrance(views[nextIndex], 80);
         }
       }
@@ -168,15 +152,20 @@
     };
 
     if (cueBtn) {
-      cueBtn.addEventListener('click', () => {
-        if (activeIndex < views.length - 1) goToPage(activeIndex + 1);
+      cueBtn.addEventListener('click', (event) => {
+        if (activeIndex >= views.length - 1) return;
+        const motion = window.PORTFOLIO_MOTION;
+        if (motion?.setLastPointer && event.clientX && event.clientY) {
+          motion.setLastPointer(event.clientX, event.clientY);
+        }
+        goToPage(activeIndex + 1);
       });
     }
 
     window.addEventListener(
       'wheel',
       (event) => {
-        if (!stageMedia.matches || isModalOpen()) return;
+        if (isInsideInnerScroller(event.target)) return;
         if (Math.abs(event.deltaY) < WHEEL_THRESHOLD) return;
 
         const direction = event.deltaY > 0 ? 1 : -1;
@@ -193,8 +182,68 @@
       { passive: false }
     );
 
+    let touchGesture = null;
+
+    window.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length !== 1 || isInsideInnerScroller(event.target)) {
+          touchGesture = null;
+          return;
+        }
+        const touch = event.touches[0];
+        const currentView = views[activeIndex];
+        touchGesture = {
+          startX: touch.clientX,
+          startY: touch.clientY,
+          startTime: Date.now(),
+          wasAtTop: canLeaveViewEdge(currentView, -1),
+          wasAtBottom: canLeaveViewEdge(currentView, 1),
+        };
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'touchend',
+      (event) => {
+        if (!touchGesture || !event.changedTouches.length) return;
+        const gesture = touchGesture;
+        touchGesture = null;
+
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - gesture.startX;
+        const dy = touch.clientY - gesture.startY;
+        const elapsed = Date.now() - gesture.startTime;
+
+        if (elapsed > SWIPE_MAX_DURATION_MS) return;
+        if (Math.abs(dy) < SWIPE_THRESHOLD) return;
+        if (Math.abs(dy) <= Math.abs(dx) * 1.35) return;
+
+        const direction = dy < 0 ? 1 : -1;
+        const startedAtEdge = direction > 0 ? gesture.wasAtBottom : gesture.wasAtTop;
+        const currentView = views[activeIndex];
+        if (!startedAtEdge || !canLeaveViewEdge(currentView, direction)) return;
+
+        const motion = window.PORTFOLIO_MOTION;
+        if (motion?.setLastPointer) {
+          motion.setLastPointer(touch.clientX, touch.clientY);
+        }
+        stepPage(direction);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'touchcancel',
+      () => {
+        touchGesture = null;
+      },
+      { passive: true }
+    );
+
     document.addEventListener('keydown', (event) => {
-      if (!stageMedia.matches || isModalOpen() || isTypingTarget()) return;
+      if (isTypingTarget()) return;
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 
       if (event.key === 'Home') {
@@ -213,14 +262,26 @@
       if (!isNext && !isPrev) return;
 
       const direction = isNext ? 1 : -1;
-      if (!canLeaveViewEdge(views[activeIndex], direction)) return;
-
+      const currentView = views[activeIndex];
       event.preventDefault();
+
+      if (!canLeaveViewEdge(currentView, direction)) {
+        const stepPx =
+          event.key === 'PageDown' || event.key === 'PageUp'
+            ? Math.round(currentView.clientHeight * 0.85)
+            : 140;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        currentView.scrollBy({
+          top: direction * stepPx,
+          behavior: reduced ? 'auto' : 'smooth',
+        });
+        return;
+      }
+
       stepPage(direction);
     });
 
     document.addEventListener('click', (event) => {
-      if (!stageMedia.matches) return;
       const link = event.target.closest('a[href^="#"]');
       if (!link) return;
 
@@ -232,44 +293,24 @@
     });
 
     window.addEventListener('hashchange', () => {
-      if (!stageMedia.matches) return;
       const targetId = window.location.hash.slice(1) || 'top';
       if (indexById.has(targetId)) {
         goToPage(indexById.get(targetId), { syncHash: false });
       }
     });
 
-    stageMedia.addEventListener('change', syncStageInert);
+    touchMedia.addEventListener('change', () => syncChrome(activeIndex));
 
     const initialId = window.location.hash.slice(1);
     const startIndex = indexById.has(initialId) ? indexById.get(initialId) : 0;
     goToPage(startIndex, { syncHash: false, resetScroll: false, animate: false });
 
-    if (stageMedia.matches && window.PORTFOLIO_MOTION?.animatePageEntrance) {
+    if (window.PORTFOLIO_MOTION?.animatePageEntrance) {
       window.PORTFOLIO_MOTION.animatePageEntrance(views[startIndex], 40);
     }
 
     if (window.PORTFOLIO_MOTION?.initTactileEffects) {
       window.PORTFOLIO_MOTION.initTactileEffects();
-    }
-
-    if (typeof IntersectionObserver !== 'undefined') {
-      const mobileSections = ['top', ...mobileNavById.keys()]
-        .map((id) => document.getElementById(id))
-        .filter(Boolean);
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (stageMedia.matches) return;
-          const visible = entries.find((entry) => entry.isIntersecting);
-          if (!visible) return;
-          const idx = indexById.get(visible.target.id);
-          if (typeof idx === 'number') syncChrome(idx);
-        },
-        { rootMargin: '-30% 0px -60% 0px', threshold: 0 }
-      );
-
-      mobileSections.forEach((section) => observer.observe(section));
     }
   };
 })();

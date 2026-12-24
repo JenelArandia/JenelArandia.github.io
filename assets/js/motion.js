@@ -3,7 +3,6 @@
 (() => {
   'use strict';
 
-  const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
   const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
   const EASE_OUT_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
@@ -172,19 +171,29 @@
     }
   };
 
+  const setLastPointer = (x, y) => {
+    if (Number.isFinite(x) && Number.isFinite(y)) {
+      lastPointer = { x, y };
+    }
+  };
+
   const resolvePortalOrigin = (lowerIndex, lowerView, stageRect) => {
-    /* 1 <-> 2: Anchor strictly to the Hero hexagon portrait center. */
+    /* 1 <-> 2: Anchor strictly to the Hero hexagon portrait center when visible on screen. */
     if (lowerIndex === 0) {
       const hexEl = lowerView.querySelector('.portrait-hex');
       if (hexEl) {
         lowerView.classList.add('is-portal-underlay');
         const hexRect = hexEl.getBoundingClientRect();
         lowerView.classList.remove('is-portal-underlay');
-        if (hexRect.height) {
+        const isInViewport =
+          hexRect.height > 0 &&
+          hexRect.bottom > stageRect.top &&
+          hexRect.top < stageRect.bottom;
+        if (isInViewport) {
           return {
             cx: hexRect.left - stageRect.left + hexRect.width / 2,
             cy: hexRect.top - stageRect.top + hexRect.height / 2,
-            startR: Math.max(24, (Math.min(hexRect.width, hexRect.height) / 2) * 0.85),
+            startR: Math.max(20, (Math.min(hexRect.width, hexRect.height) / 2) * 0.85),
             pulseEl: hexEl,
           };
         }
@@ -349,7 +358,7 @@
       btn.addEventListener(
         'pointermove',
         (event) => {
-          if (prefersReducedMotion()) return;
+          if (event.pointerType === 'touch' || prefersReducedMotion()) return;
           const rect = btn.getBoundingClientRect();
           const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 8;
           const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 6;
@@ -394,7 +403,7 @@
 
     const onMove = (event) => {
       lastPointer = { x: event.clientX, y: event.clientY };
-      if (prefersReducedMotion()) {
+      if (event.pointerType === 'touch' || prefersReducedMotion()) {
         light.classList.remove('is-visible');
         return;
       }
@@ -418,7 +427,7 @@
   };
 
   const initTactileEffects = () => {
-    if (!window.matchMedia(FINE_POINTER_QUERY).matches || prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return;
 
     initPageCursorLight();
 
@@ -428,7 +437,7 @@
       portraitFrame.addEventListener(
         'pointermove',
         (event) => {
-          if (prefersReducedMotion()) return;
+          if (event.pointerType === 'touch' || prefersReducedMotion()) return;
           const rect = hexEl.getBoundingClientRect();
           const normX = (event.clientX - rect.left) / rect.width - 0.5;
           const normY = (event.clientY - rect.top) / rect.height - 0.5;
@@ -452,6 +461,7 @@
     runPageTransition,
     animatePageEntrance,
     cancelPortal,
+    setLastPointer,
     animateFilterReveal,
     initTactileEffects,
   };

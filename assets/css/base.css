@@ -264,3 +264,22 @@ p {
   max-width: 48ch;
   font-size: 1.05rem;
 }
+
+@media (max-width: 540px) {
+  .container {
+    width: min(100% - (var(--space-3) * 2), var(--container-max));
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 8vw, 2.35rem);
+  }
+
+  h2 {
+    font-size: clamp(1.4rem, 6.2vw, 1.85rem);
+  }
+
+  .eyebrow {
+    font-size: 0.74rem;
+    margin-bottom: var(--space-1);
+  }
+}

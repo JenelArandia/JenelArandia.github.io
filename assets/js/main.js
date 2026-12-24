@@ -10,37 +10,6 @@
     errorEl.hidden = false;
   };
 
-  const scrollToHashIfPresent = () => {
-    const { hash } = window.location;
-    if (!hash || hash.length < 2) return;
-    const target = document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView();
-  };
-
-  const initNavigation = () => {
-    const toggleBtn = document.getElementById('nav-toggle');
-    const nav = document.getElementById('site-nav');
-    if (!toggleBtn || !nav) return;
-
-    const closeNav = () => {
-      nav.classList.remove('is-open');
-      toggleBtn.setAttribute('aria-expanded', 'false');
-    };
-
-    toggleBtn.addEventListener('click', () => {
-      const isOpen = nav.classList.toggle('is-open');
-      toggleBtn.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    nav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeNav);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeNav();
-    });
-  };
-
   const initProjectFilter = () => {
     const filterButtons = document.querySelectorAll('.filter-pill');
     const projectCards = document.querySelectorAll('.project-card');
@@ -86,8 +55,10 @@
       card.classList.toggle('is-open', isOpen);
       const sheet = card.querySelector('.project-sheet');
       if (sheet) {
+        if (!isOpen && document.activeElement && sheet.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
         sheet.inert = !isOpen;
-        sheet.setAttribute('aria-hidden', String(!isOpen));
       }
       card.querySelectorAll('[data-card-toggle]').forEach((btn) => {
         btn.setAttribute('aria-expanded', String(isOpen));
@@ -312,7 +283,6 @@
       window.renderPortfolioSections(data);
     }
 
-    initNavigation();
     if (typeof window.initPageStage === 'function') {
       window.initPageStage();
     }
@@ -322,9 +292,6 @@
     initCopyEmail();
     initLocalClock(data.profile?.timezone);
     initFooterYear();
-    if (!window.matchMedia('(min-width: 901px) and (min-height: 600px)').matches) {
-      scrollToHashIfPresent();
-    }
   };
 
   document.addEventListener('DOMContentLoaded', () => {

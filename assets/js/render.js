@@ -26,7 +26,6 @@
 
   const buildProjectSheet = (project) => {
     const sheet = createEl('div', 'project-sheet');
-    sheet.setAttribute('aria-hidden', 'true');
     sheet.inert = true;
 
     const head = createEl('div', 'project-sheet-head');
@@ -116,12 +115,11 @@
     mediaBtn.setAttribute('aria-label', `Show ${project.title} details`);
 
     const img = document.createElement('img');
-    img.src = project.imageSrc;
-    img.alt = project.imageAlt;
-    img.width = 640;
-    img.height = 400;
-    img.loading = 'lazy';
+    img.setAttribute('width', String(project.imageWidth || 1200));
+    img.setAttribute('height', String(project.imageHeight || 620));
     img.decoding = 'async';
+    img.alt = project.imageAlt;
+    img.src = project.imageSrc;
     if (project.imagePosition) {
       img.style.objectPosition = project.imagePosition;
     }

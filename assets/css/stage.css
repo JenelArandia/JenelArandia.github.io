@@ -1,325 +1,344 @@
-/* Pure full-screen 100svh subpage stage, 2px top gold hairline, bare scroll cue, and staggered reveals. */
+/* Pure full-screen 100dvh/100svh subpage stage across all devices: 2px gold hairline, cue, and optical portals. */
+
+html,
+body {
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+}
 
 .stage {
   position: relative;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
-.stage-progress,
+/* 2px Pure Gold Progress Hairline (flush at top of viewport) */
+.stage-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: block;
+  height: 2px;
+  background-color: rgba(40, 44, 52, 0.5);
+  pointer-events: none;
+}
+
+.stage-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent-gold);
+  transform-origin: left center;
+  transform: scaleX(0.2);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Bare Borderless Bottom Scroll/Swipe Cue */
 .stage-cue {
-  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  width: fit-content;
+  margin-inline: auto;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: var(--weight-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    opacity var(--transition-base),
+    border-color var(--transition-fast);
 }
 
-@media (min-width: 901px) and (min-height: 600px) {
-  html,
-  body {
-    height: 100svh;
-    overflow: hidden;
-  }
+.stage-cue i {
+  transition: transform var(--transition-fast);
+}
 
-  .site-header {
-    display: none;
-  }
+.stage-cue:hover {
+  color: var(--accent-gold);
+}
 
-  .stage {
-    position: relative;
-    height: 100svh;
-    overflow: hidden;
-  }
+.stage-cue:hover i {
+  transform: translateY(2px);
+}
 
-  /* 2px Pure Gold Progress Hairline (flush at top of viewport) */
-  .stage-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 50;
-    display: block;
-    height: 2px;
-    background-color: rgba(40, 44, 52, 0.5);
-    pointer-events: none;
-  }
+.stage-cue.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
 
-  .stage-progress-fill {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-color: var(--accent-gold);
-    transform-origin: left center;
-    transform: scaleX(0.2);
-    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+/* Full-Screen Subpage Views & Silky Directional Depth Transitions */
+.page-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background-color: var(--bg-canvas);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(64px) scale(0.975);
+  transition:
+    opacity 560ms ease,
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 720ms;
+}
 
-  /* Bare Borderless Bottom Scroll Cue */
+.page-view-surface {
+  background-color: var(--bg-surface);
+}
+
+.page-view.is-above {
+  transform: translateY(-64px) scale(0.975);
+}
+
+.page-view.is-below {
+  transform: translateY(64px) scale(0.975);
+}
+
+.page-view.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  z-index: 2;
+  transition:
+    opacity 560ms ease,
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+/* Circular Optical Portal Layers */
+.page-view.is-portal-underlay {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  z-index: 1;
+  transition: none;
+}
+
+.page-view.is-portal-expanding {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  z-index: 4;
+  transition: none;
+  will-change: clip-path, opacity;
+}
+
+.portrait-hex {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.portrait-hex.is-portal-pulse {
+  transform: scale(1.06);
+}
+
+.page-view > .section {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding-top: var(--space-6);
+  padding-bottom: calc(var(--space-6) * 2);
+}
+
+.page-view-split > .section {
+  padding-bottom: var(--space-5);
+}
+
+.page-view > .section > .container {
+  margin-block: auto;
+}
+
+.page-view > .section-surface {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.page-view-split > .partner-strip {
+  margin-top: auto;
+  padding-block: var(--space-4);
+  background-color: var(--bg-canvas);
+  border-bottom: 0;
+}
+
+.page-view-split > .site-footer {
+  background-color: var(--bg-canvas);
+}
+
+/* Staggered Content Entrance Choreography */
+.page-view .hero-copy > *,
+.page-view .portrait-frame,
+.page-view .section-header,
+.page-view .project-card,
+.page-view .workflow-card,
+.page-view .audit-panel,
+.page-view .skill-group,
+.page-view .background-column,
+.page-view .contact-editorial > *,
+.page-view .partner-strip {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 520ms ease,
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color var(--transition-base);
+}
+
+.page-view.is-active .hero-copy > *,
+.page-view.is-active .portrait-frame,
+.page-view.is-active .section-header,
+.page-view.is-active .project-card,
+.page-view.is-active .workflow-card,
+.page-view.is-active .audit-panel,
+.page-view.is-active .skill-group,
+.page-view.is-active .background-column,
+.page-view.is-active .contact-editorial > *,
+.page-view.is-active .partner-strip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Keep underlay and overlay page contents crisp and visible during optical portal transitions. */
+.page-view.is-portal-underlay .hero-copy > *,
+.page-view.is-portal-underlay .portrait-frame,
+.page-view.is-portal-underlay .section-header,
+.page-view.is-portal-underlay .project-card,
+.page-view.is-portal-underlay .workflow-card,
+.page-view.is-portal-underlay .audit-panel,
+.page-view.is-portal-underlay .skill-group,
+.page-view.is-portal-underlay .background-column,
+.page-view.is-portal-underlay .contact-editorial > *,
+.page-view.is-portal-underlay .partner-strip,
+.page-view.is-portal-expanding .hero-copy > *,
+.page-view.is-portal-expanding .portrait-frame,
+.page-view.is-portal-expanding .section-header,
+.page-view.is-portal-expanding .project-card,
+.page-view.is-portal-expanding .workflow-card,
+.page-view.is-portal-expanding .audit-panel,
+.page-view.is-portal-expanding .skill-group,
+.page-view.is-portal-expanding .background-column,
+.page-view.is-portal-expanding .contact-editorial > *,
+.page-view.is-portal-expanding .partner-strip {
+  opacity: 1;
+  transform: translateY(0);
+  transition: none;
+}
+
+.page-view.is-active .workflow-card:hover,
+.page-view.is-active .skill-group:hover {
+  transform: translateY(-2px);
+  transition-delay: 0ms;
+}
+
+.page-view.is-active .hero-copy > :nth-child(1),
+.page-view.is-active .section-header,
+.page-view.is-active .contact-editorial > :nth-child(1) { transition-delay: 40ms; }
+.page-view.is-active .hero-copy > :nth-child(2),
+.page-view.is-active .contact-editorial > :nth-child(2) { transition-delay: 80ms; }
+.page-view.is-active .hero-copy > :nth-child(3),
+.page-view.is-active .contact-editorial > :nth-child(3) { transition-delay: 120ms; }
+.page-view.is-active .hero-copy > :nth-child(4),
+.page-view.is-active .portrait-frame,
+.page-view.is-active .contact-editorial > :nth-child(4) { transition-delay: 165ms; }
+.page-view.is-active .hero-copy > :nth-child(5) { transition-delay: 190ms; }
+
+.page-view.is-active .project-card:nth-child(1),
+.page-view.is-active .workflow-card:nth-child(1),
+.page-view.is-active .skill-group:nth-child(1) { transition-delay: 90ms; }
+.page-view.is-active .project-card:nth-child(2),
+.page-view.is-active .workflow-card:nth-child(2),
+.page-view.is-active .skill-group:nth-child(2) { transition-delay: 145ms; }
+.page-view.is-active .project-card:nth-child(3),
+.page-view.is-active .workflow-card:nth-child(3),
+.page-view.is-active .skill-group:nth-child(3) { transition-delay: 200ms; }
+.page-view.is-active .partner-strip,
+.page-view.is-active .audit-panel { transition-delay: 220ms; }
+.page-view.is-active .background-column:nth-child(1) { transition-delay: 220ms; }
+.page-view.is-active .background-column:nth-child(2) { transition-delay: 270ms; }
+
+/* Compact tablet & phone stage padding so bottom cue stays legible over scrollable pages. */
+@media (max-width: 900px), (max-height: 680px) {
   .stage-cue {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--space-3);
-    width: fit-content;
-    margin-inline: auto;
-    z-index: 40;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: 44px;
+    bottom: max(var(--space-2), env(safe-area-inset-bottom));
     padding: 0 var(--space-3);
-    background: transparent;
-    border: 0;
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: var(--weight-label);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition:
-      color var(--transition-fast),
-      opacity var(--transition-base);
+    background-color: rgba(11, 12, 14, 0.88);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
   }
 
-  .stage-cue i {
-    transition: transform var(--transition-fast);
-  }
-
-  .stage-cue:hover {
+  .stage-cue:hover,
+  .stage-cue:active {
+    border-color: var(--border-gold);
     color: var(--accent-gold);
   }
 
-  .stage-cue:hover i {
-    transform: translateY(2px);
-  }
-
-  .stage-cue.is-hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Full-Screen Subpage Views & Silky Directional Depth Transitions */
-  .page-view {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background-color: var(--bg-canvas);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateY(64px) scale(0.975);
-    transition:
-      opacity 560ms ease,
-      transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 720ms;
-  }
-
-  .page-view-surface {
-    background-color: var(--bg-surface);
-  }
-
-  .page-view.is-above {
-    transform: translateY(-64px) scale(0.975);
-  }
-
-  .page-view.is-below {
-    transform: translateY(64px) scale(0.975);
-  }
-
-  .page-view.is-active {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
-    z-index: 2;
-    transition:
-      opacity 560ms ease,
-      transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 0s;
-  }
-
-  /* Hexagon Portrait Portal Layers */
-  .page-view.is-portal-underlay {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    z-index: 1;
-    transition: none;
-  }
-
-  .page-view.is-portal-expanding {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    z-index: 4;
-    transition: none;
-    will-change: clip-path, opacity;
-  }
-
-  .portrait-hex {
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-    transform-style: preserve-3d;
-  }
-
-  .portrait-hex.is-portal-pulse {
-    transform: scale(1.06);
-  }
-
   .page-view > .section {
-    flex: 1 0 auto;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    padding-top: var(--space-6);
-    padding-bottom: calc(var(--space-6) * 2);
+    padding-top: var(--space-5);
+    padding-bottom: calc(var(--space-6) * 2.5);
   }
 
   .page-view-split > .section {
-    padding-bottom: var(--space-5);
-  }
-
-  .page-view > .section > .container {
-    margin-block: auto;
-  }
-
-  .page-view > .section-surface {
-    border-top: 0;
-    border-bottom: 0;
-  }
-
-  .page-view-split > .partner-strip {
-    margin-top: auto;
-    padding-block: var(--space-4);
-    background-color: var(--bg-canvas);
-    border-bottom: 0;
+    padding-bottom: var(--space-4);
   }
 
   .page-view-split > .site-footer {
-    background-color: var(--bg-canvas);
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
   }
-
-  /* Staggered Content Entrance Choreography */
-  .page-view .hero-copy > *,
-  .page-view .portrait-frame,
-  .page-view .section-header,
-  .page-view .project-card,
-  .page-view .workflow-card,
-  .page-view .audit-panel,
-  .page-view .skill-group,
-  .page-view .background-column,
-  .page-view .contact-editorial > *,
-  .page-view .partner-strip {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity 520ms ease,
-      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color var(--transition-base);
-  }
-
-  .page-view.is-active .hero-copy > *,
-  .page-view.is-active .portrait-frame,
-  .page-view.is-active .section-header,
-  .page-view.is-active .project-card,
-  .page-view.is-active .workflow-card,
-  .page-view.is-active .audit-panel,
-  .page-view.is-active .skill-group,
-  .page-view.is-active .background-column,
-  .page-view.is-active .contact-editorial > *,
-  .page-view.is-active .partner-strip {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* Keep underlay and overlay page contents crisp and visible during unique clip-path transitions. */
-  .page-view.is-portal-underlay .hero-copy > *,
-  .page-view.is-portal-underlay .portrait-frame,
-  .page-view.is-portal-underlay .section-header,
-  .page-view.is-portal-underlay .project-card,
-  .page-view.is-portal-underlay .workflow-card,
-  .page-view.is-portal-underlay .audit-panel,
-  .page-view.is-portal-underlay .skill-group,
-  .page-view.is-portal-underlay .background-column,
-  .page-view.is-portal-underlay .contact-editorial > *,
-  .page-view.is-portal-underlay .partner-strip,
-  .page-view.is-portal-expanding .hero-copy > *,
-  .page-view.is-portal-expanding .portrait-frame,
-  .page-view.is-portal-expanding .section-header,
-  .page-view.is-portal-expanding .project-card,
-  .page-view.is-portal-expanding .workflow-card,
-  .page-view.is-portal-expanding .audit-panel,
-  .page-view.is-portal-expanding .skill-group,
-  .page-view.is-portal-expanding .background-column,
-  .page-view.is-portal-expanding .contact-editorial > *,
-  .page-view.is-portal-expanding .partner-strip {
-    opacity: 1;
-    transform: translateY(0);
-    transition: none;
-  }
-
-  .page-view.is-active .workflow-card:hover,
-  .page-view.is-active .skill-group:hover {
-    transform: translateY(-2px);
-    transition-delay: 0ms;
-  }
-
-  .page-view.is-active .hero-copy > :nth-child(1),
-  .page-view.is-active .section-header,
-  .page-view.is-active .contact-editorial > :nth-child(1) { transition-delay: 40ms; }
-  .page-view.is-active .hero-copy > :nth-child(2),
-  .page-view.is-active .contact-editorial > :nth-child(2) { transition-delay: 80ms; }
-  .page-view.is-active .hero-copy > :nth-child(3),
-  .page-view.is-active .contact-editorial > :nth-child(3) { transition-delay: 120ms; }
-  .page-view.is-active .hero-copy > :nth-child(4),
-  .page-view.is-active .portrait-frame,
-  .page-view.is-active .contact-editorial > :nth-child(4) { transition-delay: 165ms; }
-  .page-view.is-active .hero-copy > :nth-child(5) { transition-delay: 190ms; }
-
-  .page-view.is-active .project-card:nth-child(1),
-  .page-view.is-active .workflow-card:nth-child(1),
-  .page-view.is-active .skill-group:nth-child(1) { transition-delay: 90ms; }
-  .page-view.is-active .project-card:nth-child(2),
-  .page-view.is-active .workflow-card:nth-child(2),
-  .page-view.is-active .skill-group:nth-child(2) { transition-delay: 145ms; }
-  .page-view.is-active .project-card:nth-child(3),
-  .page-view.is-active .workflow-card:nth-child(3),
-  .page-view.is-active .skill-group:nth-child(3) { transition-delay: 200ms; }
-  .page-view.is-active .partner-strip,
-  .page-view.is-active .audit-panel { transition-delay: 220ms; }
-  .page-view.is-active .background-column:nth-child(1) { transition-delay: 220ms; }
-  .page-view.is-active .background-column:nth-child(2) { transition-delay: 270ms; }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .page-cursor-light {
-    position: fixed;
-    top: -260px;
-    left: -260px;
-    width: 520px;
-    height: 520px;
-    z-index: 30;
-    pointer-events: none;
-    border-radius: 50%;
-    opacity: 0;
-    background: radial-gradient(
-      circle,
-      rgba(212, 175, 55, 0.085) 0%,
-      rgba(212, 175, 55, 0.03) 38%,
-      transparent 70%
-    );
-    will-change: transform;
-    transition: opacity 280ms ease;
-  }
+.page-cursor-light {
+  position: fixed;
+  top: -260px;
+  left: -260px;
+  width: 520px;
+  height: 520px;
+  z-index: 30;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.085) 0%,
+    rgba(212, 175, 55, 0.03) 38%,
+    transparent 70%
+  );
+  will-change: transform;
+  transition: opacity 280ms ease;
+}
 
-  .page-cursor-light.is-visible {
-    opacity: 1;
-  }
+.page-cursor-light.is-visible {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page-cursor-light {
     display: none;
   }
+
   .stage-progress-fill,
   .stage-cue,
   .stage-cue i {
