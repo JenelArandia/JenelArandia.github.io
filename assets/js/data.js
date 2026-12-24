@@ -34,7 +34,7 @@ window.PORTFOLIO_DATA = {
       url: 'https://checkapp.now/',
       repoUrl: '',
       tech: ['PHP', 'MySQL', 'JavaScript', 'PHPMailer', 'QR & Charts'],
-      imageSrc: 'assets/images/projects/CheckApp.png',
+      imageSrc: 'assets/images/projects/CheckApp.webp',
       imageAlt: 'CheckApp digital health and appointment platform preview',
       solution:
         'Multi-role dashboards for patients, practitioners, and facilities with online or in-person booking and personal medical records.',
@@ -54,7 +54,7 @@ window.PORTFOLIO_DATA = {
       url: 'https://timeman.works/index.php',
       repoUrl: '',
       tech: ['PHP', 'MySQL', 'Three.js', 'JavaScript', 'CSS3'],
-      imageSrc: 'assets/images/projects/Timeman.png',
+      imageSrc: 'assets/images/projects/Timeman.webp',
       imageAlt: 'Time M.A.N. web time-tracking and productivity platform preview',
       solution:
         'Work-hour logging, task priority tracking, department schedules, reporting, and a Three.js 3D virtual office in the Workplace section.',
@@ -74,7 +74,7 @@ window.PORTFOLIO_DATA = {
       url: 'https://megamanpower.app/',
       repoUrl: '',
       tech: ['PHP', 'MySQL', 'JavaScript', 'PHPMailer', 'PDF Export'],
-      imageSrc: 'assets/images/projects/Migs.jpg',
+      imageSrc: 'assets/images/projects/Migs.webp',
       imageAlt: 'Mega Manpower applicant and recruitment portal preview',
       imagePosition: 'left top',
       solution:
