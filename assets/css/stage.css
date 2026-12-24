@@ -2,15 +2,21 @@
 
 html,
 body {
-  height: 100svh;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 
 .stage {
-  position: relative;
-  height: 100svh;
-  height: 100dvh;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
 }
 
@@ -87,13 +93,17 @@ body {
 /* Full-Screen Subpage Views & Silky Directional Depth Transitions */
 .page-view {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
   background-color: var(--bg-canvas);
   opacity: 0;
   visibility: hidden;
@@ -103,6 +113,10 @@ body {
     opacity 560ms ease,
     transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 720ms;
+}
+
+.page-view[data-view='top'] {
+  overscroll-behavior-y: auto;
 }
 
 .page-view-surface {
@@ -129,22 +143,25 @@ body {
     visibility 0s linear 0s;
 }
 
-/* Circular Optical Portal Layers */
+/* Circular Optical Portal / GPU Transition Layers */
 .page-view.is-portal-underlay {
   opacity: 1;
   visibility: visible;
+  overflow: hidden;
   transform: none;
   z-index: 1;
   transition: none;
+  will-change: transform, opacity;
 }
 
 .page-view.is-portal-expanding {
   opacity: 1;
   visibility: visible;
+  overflow: hidden;
   transform: none;
   z-index: 4;
   transition: none;
-  will-change: clip-path, opacity;
+  will-change: transform, opacity;
 }
 
 .portrait-hex {
@@ -310,6 +327,41 @@ body {
   }
 }
 
+/* Short landscape phones & smartwatches */
+@media (max-height: 500px) {
+  .stage-cue {
+    min-height: 34px;
+    padding: 0 var(--space-2);
+    font-size: 0.68rem;
+  }
+
+  .page-view > .section {
+    padding-top: var(--space-3);
+    padding-bottom: 3.75rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .stage-cue {
+    min-height: 34px;
+    padding: 0 var(--space-2);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+  }
+
+  .page-view > .section {
+    padding-top: var(--space-3);
+    padding-bottom: 3.5rem;
+  }
+}
+
+/* Circular smartwatch bezel safe inset (<= 260px round displays) */
+@media (max-width: 260px) and (max-height: 260px) {
+  .page-view > .section {
+    padding: 12% 8% 3.25rem;
+  }
+}
+
 .page-cursor-light {
   position: fixed;
   top: -260px;
@@ -320,18 +372,20 @@ body {
   pointer-events: none;
   border-radius: 50%;
   opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
   background: radial-gradient(
     circle,
     rgba(212, 175, 55, 0.085) 0%,
     rgba(212, 175, 55, 0.03) 38%,
     transparent 70%
   );
-  will-change: transform;
-  transition: opacity 280ms ease;
+  will-change: transform, opacity;
+  transition: opacity 320ms ease;
 }
 
 .page-cursor-light.is-visible {
   opacity: 1;
+  transition: opacity 90ms ease;
 }
 
 @media (max-width: 640px) {
@@ -342,8 +396,8 @@ body {
     height: 320px;
     background: radial-gradient(
       circle,
-      rgba(212, 175, 55, 0.13) 0%,
-      rgba(212, 175, 55, 0.045) 40%,
+      rgba(212, 175, 55, 0.16) 0%,
+      rgba(212, 175, 55, 0.055) 42%,
       transparent 72%
     );
   }

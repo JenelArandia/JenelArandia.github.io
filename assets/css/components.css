@@ -222,6 +222,10 @@
 /* In-Card Slide-Up Detail Sheet */
 .project-sheet {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 3;
   display: flex;
@@ -413,5 +417,46 @@
     align-items: center;
     text-align: center;
     gap: var(--space-2);
+  }
+}
+
+@media (max-width: 340px) {
+  .filter-pill {
+    min-height: 34px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .project-footer {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .project-footer-top {
+    flex-wrap: wrap;
+  }
+
+  .project-tagline,
+  .project-sheet-summary,
+  .project-sheet-block p {
+    font-size: 0.78rem;
+  }
+
+  .project-sheet {
+    padding: var(--space-2);
+  }
+
+  .project-sheet-close {
+    width: 34px;
+    height: 34px;
+  }
+
+  .project-hint {
+    right: var(--space-1);
+    bottom: var(--space-1);
+    font-size: 0.64rem;
+  }
+
+  .footer-inner {
+    font-size: 0.74rem;
   }
 }

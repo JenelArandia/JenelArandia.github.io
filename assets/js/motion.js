@@ -4,15 +4,20 @@
   'use strict';
 
   const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+  const COMPACT_GPU_QUERY = '(hover: none), (max-width: 900px), (max-height: 500px)';
   const EASE_OUT_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const EASE_PORTAL_CLOSE = 'cubic-bezier(0.42, 0, 0.2, 1)';
 
   let activeAnims = [];
   let activeEntranceAnims = [];
   let activeCleanup = null;
+  let activeSafetyTimer = 0;
   let lastPointer = null;
 
-  const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  const matchesQuery = (query) =>
+    typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
+  const prefersReducedMotion = () => matchesQuery(REDUCED_MOTION_QUERY);
+  const useGpuOnlyTransitions = () => matchesQuery(COMPACT_GPU_QUERY);
 
   const cancelEntrance = () => {
     activeEntranceAnims.forEach((anim) => anim.cancel());
@@ -36,14 +41,17 @@
     if (!view || prefersReducedMotion()) return;
 
     const id = view.dataset.view || '';
-    const maskRise = [
-      { opacity: 0, transform: 'translateY(30px)', clipPath: 'inset(0 0 100% 0)' },
-      { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0% 0)' },
-    ];
+    const gpuOnly = useGpuOnlyTransitions();
     const softRise = [
-      { opacity: 0, transform: 'translateY(26px)' },
-      { opacity: 1, transform: 'translateY(0)' },
+      { opacity: 0, transform: 'translate3d(0, 24px, 0)' },
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' },
     ];
+    const maskRise = gpuOnly
+      ? softRise
+      : [
+          { opacity: 0, transform: 'translateY(30px)', clipPath: 'inset(0 0 100% 0)' },
+          { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0% 0)' },
+        ];
 
     if (id === 'top') {
       runElAnim(view.querySelector('.eyebrow'), softRise, { duration: 540, delay: baseDelay });
@@ -151,18 +159,22 @@
       runElAnim(view.querySelector('.contact-headline'), maskRise, { duration: 820, delay: baseDelay + 110 });
       runElAnim(
         view.querySelector('.contact-email-stage'),
-        [
-          { opacity: 0, clipPath: 'inset(0 100% 0 0)', transform: 'translateX(-12px)' },
-          { opacity: 1, clipPath: 'inset(0 0% 0 0)', transform: 'translateX(0)' },
-        ],
-        { duration: 780, delay: baseDelay + 260 }
+        gpuOnly
+          ? softRise
+          : [
+              { opacity: 0, clipPath: 'inset(0 100% 0 0)', transform: 'translateX(-12px)' },
+              { opacity: 1, clipPath: 'inset(0 0% 0 0)', transform: 'translateX(0)' },
+            ],
+        { duration: gpuOnly ? 560 : 780, delay: baseDelay + 220 }
       );
-      runElAnim(view.querySelector('.contact-bar'), softRise, { duration: 600, delay: baseDelay + 380 });
-      runElAnim(view.querySelector('.partner-strip'), softRise, { duration: 620, delay: baseDelay + 440 });
+      runElAnim(view.querySelector('.contact-bar'), softRise, { duration: 600, delay: baseDelay + 340 });
+      runElAnim(view.querySelector('.partner-strip'), softRise, { duration: 620, delay: baseDelay + 400 });
     }
   };
 
   const cancelPortal = () => {
+    window.clearTimeout(activeSafetyTimer);
+    activeSafetyTimer = 0;
     activeAnims.forEach((anim) => anim.cancel());
     activeAnims = [];
     if (activeCleanup) {
@@ -241,6 +253,123 @@
     const stageRect = stage.getBoundingClientRect();
     if (!stageRect.width || !stageRect.height) return false;
 
+    const finishTransition = () => {
+      window.clearTimeout(activeSafetyTimer);
+      activeSafetyTimer = 0;
+      activeAnims.forEach((anim) => anim.cancel());
+      activeAnims = [];
+      if (activeCleanup) {
+        const fn = activeCleanup;
+        activeCleanup = null;
+        fn();
+      }
+      if (typeof onFinish === 'function') onFinish();
+    };
+
+    /* Mobile & touch devices: 100% GPU-composited transitions (zero clip-path freezes on Android/iOS). */
+    if (useGpuOnlyTransitions()) {
+      /* 1 <-> 2: Burst Page 2 straight out of (and back into) the Hero hexagonal portrait via transform-origin + scale. */
+      if (lowerIndex === 0) {
+        const { cx, cy, pulseEl } = resolvePortalOrigin(0, lowerView, stageRect);
+        const duration = isOpen ? 520 : 440;
+        const origin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+
+        upperView.style.transformOrigin = origin;
+        lowerView.classList.add('is-portal-underlay');
+        upperView.classList.add('is-portal-expanding');
+        if (isOpen && pulseEl) pulseEl.classList.add('is-portal-pulse');
+
+        activeCleanup = () => {
+          upperView.style.transformOrigin = '';
+          lowerView.classList.remove('is-portal-underlay');
+          upperView.classList.remove('is-portal-expanding');
+          if (pulseEl) pulseEl.classList.remove('is-portal-pulse');
+        };
+
+        const timing = {
+          duration,
+          easing: isOpen ? EASE_OUT_EXPO : EASE_PORTAL_CLOSE,
+          fill: 'forwards',
+        };
+
+        const overlayAnim = upperView.animate(
+          isOpen
+            ? [
+                { opacity: 0, transform: 'scale(0.12)' },
+                { opacity: 1, transform: 'scale(1)' },
+              ]
+            : [
+                { opacity: 1, transform: 'scale(1)' },
+                { opacity: 0, transform: 'scale(0.12)' },
+              ],
+          timing
+        );
+        const underlayAnim = lowerView.animate(
+          isOpen
+            ? [
+                { opacity: 1, transform: 'scale(1)' },
+                { opacity: 0.55, transform: 'scale(1.04)' },
+              ]
+            : [
+                { opacity: 0.55, transform: 'scale(1.04)' },
+                { opacity: 1, transform: 'scale(1)' },
+              ],
+          timing
+        );
+
+        activeAnims = [overlayAnim, underlayAnim];
+        let done = false;
+        const complete = () => {
+          if (done) return;
+          done = true;
+          finishTransition();
+        };
+        overlayAnim.onfinish = complete;
+        activeSafetyTimer = window.setTimeout(complete, duration + 180);
+        return true;
+      }
+
+      const outgoingView = views[prevIndex];
+      const incomingView = views[nextIndex];
+      const shift = isOpen ? 44 : -44;
+      const duration = 420;
+
+      outgoingView.classList.add('is-portal-underlay');
+      incomingView.classList.add('is-portal-expanding');
+
+      activeCleanup = () => {
+        outgoingView.classList.remove('is-portal-underlay');
+        incomingView.classList.remove('is-portal-expanding');
+      };
+
+      const timing = { duration, easing: EASE_OUT_EXPO, fill: 'forwards' };
+      const inAnim = incomingView.animate(
+        [
+          { opacity: 0, transform: `translate3d(0, ${shift}px, 0) scale(0.965)` },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        ],
+        timing
+      );
+      const outAnim = outgoingView.animate(
+        [
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          { opacity: 0, transform: `translate3d(0, ${-shift * 0.5}px, 0) scale(0.965)` },
+        ],
+        timing
+      );
+
+      activeAnims = [inAnim, outAnim];
+      let done = false;
+      const complete = () => {
+        if (done) return;
+        done = true;
+        finishTransition();
+      };
+      inAnim.onfinish = complete;
+      activeSafetyTimer = window.setTimeout(complete, duration + 180);
+      return true;
+    }
+
     const { cx, cy, startR, pulseEl } = resolvePortalOrigin(lowerIndex, lowerView, stageRect);
     const endR = Math.hypot(Math.max(cx, stageRect.width - cx), Math.max(cy, stageRect.height - cy)) * 1.08;
 
@@ -278,8 +407,9 @@
       if (pulseEl) pulseEl.classList.remove('is-portal-pulse');
     };
 
+    const duration = isOpen ? 1020 : 620;
     const timing = {
-      duration: isOpen ? 1020 : 620,
+      duration,
       easing: isOpen ? EASE_OUT_EXPO : EASE_PORTAL_CLOSE,
       fill: 'forwards',
     };
@@ -290,16 +420,14 @@
       activeAnims.push(lowerView.animate(underlayFrames, timing));
     }
 
-    overlayAnim.onfinish = () => {
-      activeAnims.forEach((anim) => anim.cancel());
-      activeAnims = [];
-      if (activeCleanup) {
-        const fn = activeCleanup;
-        activeCleanup = null;
-        fn();
-      }
-      if (typeof onFinish === 'function') onFinish();
+    let done = false;
+    const complete = () => {
+      if (done) return;
+      done = true;
+      finishTransition();
     };
+    overlayAnim.onfinish = complete;
+    activeSafetyTimer = window.setTimeout(complete, duration + 180);
 
     return true;
   };
@@ -385,6 +513,7 @@
     let currentX = -999;
     let currentY = -999;
     let rafId = 0;
+    let hideTimer = 0;
     let hasMoved = false;
 
     const tick = () => {
@@ -404,6 +533,8 @@
 
     const showAt = (x, y, snap = false) => {
       lastPointer = { x, y };
+      window.clearTimeout(hideTimer);
+      hideTimer = 0;
       if (prefersReducedMotion()) {
         light.classList.remove('is-visible');
         return;
@@ -437,13 +568,31 @@
       showAt(touch.clientX, touch.clientY, false);
     };
 
-    const hideLight = () => light.classList.remove('is-visible');
+    const hideLight = () => {
+      window.clearTimeout(hideTimer);
+      hideTimer = 0;
+      light.classList.remove('is-visible');
+    };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    const scheduleTouchHide = () => {
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        light.classList.remove('is-visible');
+        hideTimer = 0;
+      }, 260);
+    };
+
+    if ('PointerEvent' in window) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+    } else {
+      window.addEventListener('mousemove', (event) => showAt(event.clientX, event.clientY, false), {
+        passive: true,
+      });
+    }
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', hideLight, { passive: true });
-    window.addEventListener('touchcancel', hideLight, { passive: true });
+    window.addEventListener('touchend', scheduleTouchHide, { passive: true });
+    window.addEventListener('touchcancel', scheduleTouchHide, { passive: true });
     document.documentElement.addEventListener('mouseleave', hideLight);
     window.addEventListener('blur', hideLight);
   };
@@ -456,23 +605,47 @@
     const portraitFrame = document.querySelector('.portrait-frame');
     const hexEl = document.querySelector('.portrait-hex');
     if (portraitFrame && hexEl) {
+      const tiltPortrait = (clientX, clientY) => {
+        if (prefersReducedMotion()) return;
+        const rect = hexEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const normX = (clientX - rect.left) / rect.width - 0.5;
+        const normY = (clientY - rect.top) / rect.height - 0.5;
+        const tiltY = Math.max(-6, Math.min(6, normX * 10)).toFixed(2);
+        const tiltX = Math.max(-6, Math.min(6, -normY * 10)).toFixed(2);
+        hexEl.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      };
+
+      const resetTilt = () => {
+        hexEl.style.transform = '';
+      };
+
       portraitFrame.addEventListener(
         'pointermove',
         (event) => {
-          if (event.pointerType === 'touch' || prefersReducedMotion()) return;
-          const rect = hexEl.getBoundingClientRect();
-          const normX = (event.clientX - rect.left) / rect.width - 0.5;
-          const normY = (event.clientY - rect.top) / rect.height - 0.5;
-          const tiltY = Math.max(-5, Math.min(5, normX * 9)).toFixed(2);
-          const tiltX = Math.max(-5, Math.min(5, -normY * 9)).toFixed(2);
-          hexEl.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+          if (event.pointerType === 'touch') return;
+          tiltPortrait(event.clientX, event.clientY);
         },
         { passive: true }
       );
+      portraitFrame.addEventListener('pointerleave', resetTilt);
 
-      portraitFrame.addEventListener('pointerleave', () => {
-        hexEl.style.transform = '';
-      });
+      portraitFrame.addEventListener(
+        'touchstart',
+        (event) => {
+          if (event.touches.length) tiltPortrait(event.touches[0].clientX, event.touches[0].clientY);
+        },
+        { passive: true }
+      );
+      portraitFrame.addEventListener(
+        'touchmove',
+        (event) => {
+          if (event.touches.length) tiltPortrait(event.touches[0].clientX, event.touches[0].clientY);
+        },
+        { passive: true }
+      );
+      portraitFrame.addEventListener('touchend', resetTilt, { passive: true });
+      portraitFrame.addEventListener('touchcancel', resetTilt, { passive: true });
     }
 
     initMagneticButtons();

@@ -90,11 +90,16 @@
 .portrait-hex::after {
   content: '';
   position: absolute;
+  -webkit-clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   pointer-events: none;
 }
 
 .portrait-hex::before {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 0;
   background-color: var(--accent-gold);
@@ -103,6 +108,10 @@
 }
 
 .portrait-hex::after {
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
   inset: 4px;
   z-index: 1;
   background-color: var(--bg-canvas);
@@ -110,8 +119,13 @@
 
 .portrait-hex-inner {
   position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
   inset: 14px;
   z-index: 2;
+  -webkit-clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   background-color: var(--bg-surface-elevated);
   overflow: hidden;
@@ -1214,5 +1228,211 @@ a.timeline-project-pill:hover {
 
   .partner-inner .btn {
     width: 100%;
+  }
+}
+
+/* Landscape Phones (wide & short, e.g. 667x375 or 844x390) */
+@media (max-height: 500px) and (min-width: 500px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 10.5rem);
+    gap: var(--space-4);
+  }
+
+  .portrait-frame {
+    order: 0;
+  }
+
+  .portrait-hex {
+    width: clamp(6.5rem, 18vh, 8.5rem);
+  }
+
+  .portrait-hex::after {
+    inset: 3px;
+  }
+
+  .portrait-hex-inner {
+    inset: 8px;
+  }
+
+  .hero-copy {
+    text-align: left;
+  }
+
+  .hero-lead {
+    margin-inline: 0;
+    margin-top: var(--space-2);
+    font-size: 0.88rem;
+  }
+
+  .hero-actions {
+    justify-content: flex-start;
+    margin-top: var(--space-2);
+  }
+
+  .hero-metrics {
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+  }
+
+  .hero-metrics li {
+    align-items: flex-start;
+  }
+
+  .contact-editorial {
+    gap: var(--space-2);
+  }
+
+  .contact-headline {
+    font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+  }
+}
+
+/* Smartwatches & Ultra-Compact Viewports (<= 340px, e.g. Apple Watch, Wear OS, Galaxy Fold cover) */
+@media (max-width: 340px) {
+  #work .container {
+    width: calc(100% - var(--space-3));
+  }
+
+  .portrait-hex {
+    width: clamp(4.5rem, 42vw, 6.5rem);
+  }
+
+  .portrait-hex::after {
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    left: 2px;
+    inset: 2px;
+  }
+
+  .portrait-hex-inner {
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    inset: 6px;
+  }
+
+  .portrait-name {
+    font-size: 0.85rem;
+  }
+
+  .portrait-availability {
+    font-size: 0.65rem;
+  }
+
+  .hero-lead,
+  .section-intro,
+  .timeline-summary,
+  .partner-summary {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .btn,
+  .contact-bar .btn {
+    width: 100%;
+    min-height: 36px;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  .hero-metrics {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+  }
+
+  .workflow-card,
+  .skill-group,
+  .background-column {
+    padding: var(--space-3);
+  }
+
+  .workflow-icon {
+    width: 1.85rem;
+    height: 1.85rem;
+    font-size: 0.8rem;
+  }
+
+  .step-num {
+    font-size: 1.15rem;
+  }
+
+  .tech-pill {
+    min-height: 30px;
+    padding: 3px 6px;
+    font-size: 0.7rem;
+  }
+
+  .capability-list li {
+    font-size: 0.76rem;
+  }
+
+  .audit-tab {
+    min-height: 34px;
+    padding: 0 var(--space-2);
+    font-size: 0.7rem;
+  }
+
+  .audit-col,
+  .audit-header,
+  .audit-takeaway {
+    padding: var(--space-2);
+  }
+
+  .audit-code {
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+
+  .timeline-item {
+    padding-left: var(--space-2);
+  }
+
+  .contact-status-line {
+    font-size: 0.62rem;
+  }
+
+  .contact-headline {
+    font-size: clamp(1.2rem, 9vw, 1.75rem);
+  }
+
+  .contact-email-hero {
+    min-height: 34px;
+    font-size: clamp(0.72rem, 5vw, 0.95rem);
+    overflow-wrap: anywhere;
+  }
+
+  .copy-inline-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .contact-bar,
+  .social-links {
+    width: 100%;
+  }
+
+  .social-pill {
+    min-height: 36px;
+    padding: 0 var(--space-2);
+  }
+
+  .partner-identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .partner-logo-box {
+    width: 2.5rem;
+    height: 2.5rem;
   }
 }

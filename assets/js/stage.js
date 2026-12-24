@@ -4,14 +4,19 @@
   'use strict';
 
   const TOUCH_QUERY = '(hover: none)';
+  const COMPACT_GPU_QUERY = '(hover: none), (max-width: 900px), (max-height: 500px)';
   const INTERACTIVE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
   const WHEEL_THRESHOLD = 14;
-  const SWIPE_THRESHOLD = 48;
+  const SWIPE_THRESHOLD = 40;
   const SWIPE_MAX_DURATION_MS = 700;
   const FORWARD_COOLDOWN_MS = 950;
   const BACKWARD_COOLDOWN_MS = 650;
+  const COMPACT_COOLDOWN_MS = 460;
   const INTERNAL_EDGE_PAUSE_MS = 280;
   const SCROLL_EDGE_TOLERANCE = 4;
+
+  const matchesQuery = (query) =>
+    typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
 
   const isTypingTarget = () => {
     const el = document.activeElement;
@@ -28,7 +33,7 @@
     const views = Array.from(document.querySelectorAll('.page-view[data-view]'));
     if (!views.length) return;
 
-    const touchMedia = window.matchMedia(TOUCH_QUERY);
+    const touchMedia = typeof window.matchMedia === 'function' ? window.matchMedia(TOUCH_QUERY) : null;
     const indexById = new Map();
     views.forEach((view, index) => {
       const id = view.dataset.view;
@@ -47,7 +52,7 @@
       const nextView = views[index + 1];
 
       if (progressEl) {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduced = matchesQuery('(prefers-reduced-motion: reduce)');
         if (reduced || !progressTiming) {
           progressEl.style.transition = 'none';
         } else {
@@ -62,7 +67,7 @@
         cueBtn.tabIndex = isLast ? -1 : 0;
         if (!isLast) {
           const nextLabel = nextView.dataset.label || 'Next';
-          const firstPrefix = touchMedia.matches ? 'Swipe' : 'Scroll';
+          const firstPrefix = touchMedia?.matches ? 'Swipe' : 'Scroll';
           const prefix = index === 0 ? firstPrefix : 'Next';
           const cueLabel = `${prefix} \u00B7 ${nextLabel}`;
           if (cueTextEl) {
@@ -114,17 +119,24 @@
 
       if (canAnimateAdjacent) {
         const isForward = nextIndex > prevIndex;
-        progressTiming = isForward
-          ? { duration: 1020, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-          : { duration: 620, easing: 'cubic-bezier(0.42, 0, 0.2, 1)' };
+        const isCompact = matchesQuery(COMPACT_GPU_QUERY);
+        const isPortraitPortal = Math.min(prevIndex, nextIndex) === 0;
+        progressTiming = isCompact
+          ? isPortraitPortal
+            ? { duration: isForward ? 520 : 440, easing: isForward ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.42, 0, 0.2, 1)' }
+            : { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          : isForward
+            ? { duration: 1020, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            : { duration: 620, easing: 'cubic-bezier(0.42, 0, 0.2, 1)' };
         const started = motion.runPageTransition(views, prevIndex, nextIndex, () => {
           applyViewClasses(activeIndex);
         });
-        if (!started || isForward) {
+        const keepOutgoingOnTop = !isForward && (!isCompact || isPortraitPortal);
+        if (!started || !keepOutgoingOnTop) {
           applyViewClasses(nextIndex);
         }
         if (started && motion.animatePageEntrance) {
-          motion.animatePageEntrance(views[nextIndex], isForward ? 180 : 120);
+          motion.animatePageEntrance(views[nextIndex], isCompact ? 80 : isForward ? 180 : 120);
         }
       } else {
         applyViewClasses(nextIndex);
@@ -153,7 +165,13 @@
       const targetIndex = activeIndex + direction;
       if (targetIndex < 0 || targetIndex >= views.length) return;
 
-      lockedUntil = now + (direction > 0 ? FORWARD_COOLDOWN_MS : BACKWARD_COOLDOWN_MS);
+      const isCompact = matchesQuery(COMPACT_GPU_QUERY);
+      const cooldown = isCompact
+        ? COMPACT_COOLDOWN_MS
+        : direction > 0
+          ? FORWARD_COOLDOWN_MS
+          : BACKWARD_COOLDOWN_MS;
+      lockedUntil = now + cooldown;
       goToPage(targetIndex);
     };
 
@@ -285,11 +303,13 @@
           event.key === 'PageDown' || event.key === 'PageUp'
             ? Math.round(currentView.clientHeight * 0.85)
             : 140;
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        currentView.scrollBy({
-          top: direction * stepPx,
-          behavior: reduced ? 'auto' : 'smooth',
-        });
+        const reduced = matchesQuery('(prefers-reduced-motion: reduce)');
+        const delta = direction * stepPx;
+        try {
+          currentView.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' });
+        } catch (_error) {
+          currentView.scrollTop += delta;
+        }
         return;
       }
 
@@ -314,7 +334,9 @@
       }
     });
 
-    touchMedia.addEventListener('change', () => syncChrome(activeIndex));
+    if (touchMedia && typeof touchMedia.addEventListener === 'function') {
+      touchMedia.addEventListener('change', () => syncChrome(activeIndex));
+    }
 
     const initialId = window.location.hash.slice(1);
     const startIndex = indexById.has(initialId) ? indexById.get(initialId) : 0;
