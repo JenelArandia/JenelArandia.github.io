@@ -68,12 +68,41 @@
     techList.setAttribute('aria-label', `${project.title} technologies`);
     (project.tech || []).forEach((tech) => techList.appendChild(createEl('li', '', tech)));
 
+    let galleryBlock = null;
+    if (Array.isArray(project.gallery) && project.gallery.length) {
+      galleryBlock = createEl('div', 'project-gallery');
+      galleryBlock.appendChild(createEl('span', 'project-sheet-label', 'Feature Previews'));
+      const galleryGrid = createEl('div', 'project-gallery-grid');
+      project.gallery.forEach((shot, index) => {
+        const thumbBtn = createEl('button', 'project-gallery-thumb');
+        thumbBtn.type = 'button';
+        thumbBtn.dataset.galleryProject = project.id || '';
+        thumbBtn.dataset.galleryIndex = String(index);
+        thumbBtn.setAttribute('aria-label', `Inspect ${project.title}: ${shot.label}`);
+
+        const thumbImg = document.createElement('img');
+        thumbImg.setAttribute('width', String(shot.width || 1200));
+        thumbImg.setAttribute('height', String(shot.height || 675));
+        thumbImg.decoding = 'async';
+        thumbImg.alt = shot.alt || shot.label || '';
+        thumbImg.src = shot.src || '';
+
+        thumbBtn.append(thumbImg, createEl('span', 'project-gallery-caption', shot.label || ''));
+        galleryGrid.appendChild(thumbBtn);
+      });
+      galleryBlock.appendChild(galleryGrid);
+    }
+
     const sheetFoot = createEl('div', 'project-sheet-foot');
-    const domainFootLink = createEl('a', 'mono-tag project-domain-link', project.domain);
-    domainFootLink.href = project.url;
-    domainFootLink.target = '_blank';
-    domainFootLink.rel = 'noopener noreferrer';
-    sheetFoot.appendChild(domainFootLink);
+    if (project.url) {
+      const domainFootLink = createEl('a', 'mono-tag project-domain-link', project.domain);
+      domainFootLink.href = project.url;
+      domainFootLink.target = '_blank';
+      domainFootLink.rel = 'noopener noreferrer';
+      sheetFoot.appendChild(domainFootLink);
+    } else if (project.domain) {
+      sheetFoot.appendChild(createEl('span', 'mono-tag', project.domain));
+    }
 
     const actions = createEl('div', 'project-sheet-actions');
     if (project.repoUrl) {
@@ -85,19 +114,24 @@
       actions.appendChild(repoLink);
     }
 
-    const visitLink = createEl('a', 'btn btn-primary btn-sm');
-    visitLink.href = project.url;
-    visitLink.target = '_blank';
-    visitLink.rel = 'noopener noreferrer';
-    visitLink.appendChild(createEl('span', '', 'Visit Live'));
-    const visitIcon = createEl('i', 'fa-solid fa-arrow-up-right-from-square');
-    visitIcon.setAttribute('aria-hidden', 'true');
-    visitLink.appendChild(visitIcon);
-    actions.appendChild(visitLink);
+    if (project.url) {
+      const visitLink = createEl('a', 'btn btn-primary btn-sm');
+      visitLink.href = project.url;
+      visitLink.target = '_blank';
+      visitLink.rel = 'noopener noreferrer';
+      visitLink.appendChild(createEl('span', '', 'Visit Live'));
+      const visitIcon = createEl('i', 'fa-solid fa-arrow-up-right-from-square');
+      visitIcon.setAttribute('aria-hidden', 'true');
+      visitLink.appendChild(visitIcon);
+      actions.appendChild(visitLink);
+    }
 
-    sheetFoot.appendChild(actions);
+    if (actions.childNodes.length) {
+      sheetFoot.appendChild(actions);
+    }
     sheet.append(head, summary);
     if (details.childNodes.length) sheet.appendChild(details);
+    if (galleryBlock) sheet.appendChild(galleryBlock);
     if ((project.tech || []).length) sheet.appendChild(techList);
     sheet.appendChild(sheetFoot);
     return sheet;
@@ -114,7 +148,10 @@
     mediaBtn.setAttribute('aria-expanded', 'false');
     mediaBtn.setAttribute('aria-label', `Show ${project.title} details`);
 
+    const hasGallery = Array.isArray(project.gallery) && project.gallery.length > 0;
+
     const img = document.createElement('img');
+    img.className = hasGallery ? 'project-media-slide is-current' : '';
     img.setAttribute('width', String(project.imageWidth || 1200));
     img.setAttribute('height', String(project.imageHeight || 620));
     img.decoding = 'async';
@@ -123,32 +160,65 @@
     if (project.imagePosition) {
       img.style.objectPosition = project.imagePosition;
     }
+    mediaBtn.appendChild(img);
+
+    if (hasGallery) {
+      const dotsWrap = createEl('span', 'project-slide-dots');
+      dotsWrap.setAttribute('aria-hidden', 'true');
+      dotsWrap.appendChild(createEl('span', 'project-slide-dot is-current'));
+
+      project.gallery.forEach((shot) => {
+        const slideImg = document.createElement('img');
+        slideImg.className = `project-media-slide${shot.fit === 'contain' ? ' is-contain' : ''}`;
+        slideImg.setAttribute('width', String(shot.width || 1200));
+        slideImg.setAttribute('height', String(shot.height || 675));
+        slideImg.decoding = 'async';
+        slideImg.alt = '';
+        slideImg.setAttribute('aria-hidden', 'true');
+        slideImg.src = shot.src || '';
+        mediaBtn.appendChild(slideImg);
+        dotsWrap.appendChild(createEl('span', 'project-slide-dot'));
+      });
+
+      mediaBtn.appendChild(dotsWrap);
+    }
 
     const hint = createEl('span', 'project-hint', 'View Details');
     hint.setAttribute('aria-hidden', 'true');
-    mediaBtn.append(img, hint);
+    mediaBtn.appendChild(hint);
 
     const footer = createEl('div', 'project-footer');
     const footerTop = createEl('div', 'project-footer-top');
-    const domainLink = createEl('a', 'mono-tag project-domain-link', project.domain);
-    domainLink.href = project.url;
-    domainLink.target = '_blank';
-    domainLink.rel = 'noopener noreferrer';
-    footerTop.append(
-      createEl('span', 'mono-tag project-cat', project.categoryLabel),
-      domainLink
-    );
+    footerTop.appendChild(createEl('span', 'mono-tag project-cat', project.categoryLabel));
+    if (project.url) {
+      const domainLink = createEl('a', 'mono-tag project-domain-link', project.domain);
+      domainLink.href = project.url;
+      domainLink.target = '_blank';
+      domainLink.rel = 'noopener noreferrer';
+      footerTop.appendChild(domainLink);
+    } else if (project.domain) {
+      footerTop.appendChild(createEl('span', 'mono-tag', project.domain));
+    }
 
     const titleHeading = document.createElement('h3');
-    const titleLink = createEl('a', 'project-title-link');
-    titleLink.href = project.url;
-    titleLink.target = '_blank';
-    titleLink.rel = 'noopener noreferrer';
-    titleLink.appendChild(createEl('span', '', project.title));
-    const icon = createEl('i', 'fa-solid fa-arrow-up-right-from-square');
-    icon.setAttribute('aria-hidden', 'true');
-    titleLink.appendChild(icon);
-    titleHeading.appendChild(titleLink);
+    if (project.url) {
+      const titleLink = createEl('a', 'project-title-link');
+      titleLink.href = project.url;
+      titleLink.target = '_blank';
+      titleLink.rel = 'noopener noreferrer';
+      titleLink.appendChild(createEl('span', '', project.title));
+      const icon = createEl('i', 'fa-solid fa-arrow-up-right-from-square');
+      icon.setAttribute('aria-hidden', 'true');
+      titleLink.appendChild(icon);
+      titleHeading.appendChild(titleLink);
+    } else {
+      const titleBtn = createEl('button', 'project-title-link project-title-btn');
+      titleBtn.type = 'button';
+      titleBtn.dataset.cardToggle = '';
+      titleBtn.setAttribute('aria-expanded', 'false');
+      titleBtn.appendChild(createEl('span', '', project.title));
+      titleHeading.appendChild(titleBtn);
+    }
 
     footer.append(footerTop, titleHeading);
     if (project.tagline) {

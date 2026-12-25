@@ -90,6 +90,34 @@
     </div>
   </main>
 
+  <dialog class="cert-lightbox" id="cert-lightbox" aria-labelledby="cert-lightbox-title">
+    <div class="cert-lightbox-inner">
+      <div class="cert-lightbox-head">
+        <div>
+          <p class="mono-tag project-cat" id="cert-lightbox-issuer"></p>
+          <h3 id="cert-lightbox-title"></h3>
+        </div>
+        <button type="button" class="project-sheet-close" id="cert-lightbox-close" aria-label="Close preview">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="cert-lightbox-media">
+        <img id="cert-lightbox-img" src="" alt="" width="1200" height="813" decoding="async">
+      </div>
+      <div class="cert-lightbox-foot">
+        <p class="mono-tag cert-lightbox-meta" id="cert-lightbox-meta"></p>
+        <div class="cert-lightbox-nav" id="cert-lightbox-nav" hidden>
+          <button type="button" class="carousel-btn" id="cert-lightbox-prev" aria-label="Previous preview">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="carousel-btn" id="cert-lightbox-next" aria-label="Next preview">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/loader.js" defer></script>
   <script src="assets/js/render.js" defer></script>

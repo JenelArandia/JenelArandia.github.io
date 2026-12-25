@@ -18,6 +18,7 @@ window.PORTFOLIO_DATA = {
     { key: 'healthtech', label: 'HealthTech' },
     { key: 'productivity', label: 'Productivity' },
     { key: 'recruitment', label: 'Recruitment' },
+    { key: 'capstone', label: 'Capstone' },
   ],
   projects: [
     {
@@ -64,6 +65,30 @@ window.PORTFOLIO_DATA = {
         'Work-hour logging, task priority tracking, department schedules, reporting, and a Three.js 3D virtual office in the Workplace section.',
       ai:
         'Combines structured PHP/MySQL workflows with an interactive WebGL workspace tested carefully for smooth browser performance.',
+      gallery: [
+        {
+          label: '3D Virtual Office',
+          src: 'assets/images/projects/Timeman-3d.webp',
+          width: 1200,
+          height: 887,
+          fit: 'contain',
+          alt: 'Time M.A.N. Three.js 3D virtual office 1st floor lounge and 2nd floor offices',
+        },
+        {
+          label: 'Time Tracking Log',
+          src: 'assets/images/projects/Timeman-timer.webp',
+          width: 1200,
+          height: 555,
+          alt: 'Time M.A.N. employee work-hour tracking and attendance log',
+        },
+        {
+          label: 'Team Chat M.A.N.',
+          src: 'assets/images/projects/Timeman-chat.webp',
+          width: 1187,
+          height: 574,
+          alt: 'Time M.A.N. built-in team messaging interface',
+        },
+      ],
     },
     {
       id: 'megamanpower',
@@ -87,6 +112,29 @@ window.PORTFOLIO_DATA = {
         'Applicant registration, profile and document management, industry job search, and live recruitment status updates.',
       ai:
         'Prioritized mobile-first usability, strict form and file validation, and clean PDF/email intake pipelines.',
+    },
+    {
+      id: 'eserbisyo',
+      category: 'capstone',
+      categoryLabel: 'Capstone',
+      modalCategory: 'Academic Capstone · Laravel',
+      domain: 'Laravel · MVC',
+      title: 'E-SERBISYO',
+      tagline: 'Hardware catalog, service inquiry & AI recommendation portal.',
+      summary:
+        'Full-stack Laravel inquiry and product recommendation system built for Luiginics Computer repair shop.',
+      url: '',
+      repoUrl: '',
+      tech: ['Laravel', 'PHP', 'MySQL', 'JavaScript'],
+      imageSrc: 'assets/images/projects/ESerbisyo.webp',
+      imageWidth: 1200,
+      imageHeight: 626,
+      imageAlt: 'E-SERBISYO Laravel hardware catalog and AI support portal preview',
+      imagePosition: 'left top',
+      solution:
+        'Product showcase, computer services catalog, AI support chat, customer inquiry messaging, and personalized recommendations.',
+      ai:
+        'Engineered with Laravel MVC architecture, role-safe authentication, server-side form validation, and maintainable CRUD workflows.',
     },
   ],
   workflow: [

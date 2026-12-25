@@ -10,7 +10,7 @@
     errorEl.hidden = false;
   };
 
-  const initProjectFilter = () => {
+  const initProjectFilter = (onFilterChange = null) => {
     const filterButtons = document.querySelectorAll('.filter-pill');
     const projectCards = document.querySelectorAll('.project-card');
     const statusEl = document.getElementById('filter-status');
@@ -24,6 +24,10 @@
         card.hidden = !isMatch;
         if (isMatch) visibleCards.push(card);
       });
+
+      if (typeof onFilterChange === 'function') {
+        onFilterChange(visibleCards);
+      }
 
       if (window.PORTFOLIO_MOTION?.animateFilterReveal) {
         window.PORTFOLIO_MOTION.animateFilterReveal(visibleCards);
@@ -47,7 +51,330 @@
     });
   };
 
-  const initProjectCards = () => {
+  const initWorkCarousel = () => {
+    const grid = document.getElementById('project-grid');
+    const viewport = grid ? grid.closest('.project-viewport') : null;
+    const nav = document.getElementById('work-carousel-nav');
+    const dotsEl = document.getElementById('work-carousel-dots');
+    const prevBtn = document.getElementById('work-prev-btn');
+    const nextBtn = document.getElementById('work-next-btn');
+    const workSection = document.getElementById('work');
+    const workView = workSection ? workSection.closest('.page-view') : null;
+    if (!grid || !nav || !prevBtn || !nextBtn) {
+      return { sync: () => {}, bringToFront: () => {} };
+    }
+
+    const DESKTOP_QUERY = '(min-width: 901px)';
+    const GLIDE_SPEED_PX_SEC = 42;
+    const INTERACTION_PAUSE_MS = 450;
+    const HOVER_IDLE_RESUME_MS = 900;
+    const STEP_ANIM_MS = 460;
+    const SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const originalCards = Array.from(grid.querySelectorAll('.project-card'));
+
+    let rafId = 0;
+    let lastFrameAt = 0;
+    let offset = 0;
+    let velocity = 0;
+    let pausedUntil = 0;
+    let lastHoverMoveAt = 0;
+    let isPointerInside = false;
+    let isManualAnimating = false;
+    let safetyTimer = 0;
+    let dotsBuiltFor = 0;
+
+    const getVisibleCards = () =>
+      Array.from(grid.querySelectorAll('.project-card:not([hidden])'));
+
+    const isDesktop = () =>
+      typeof window.matchMedia === 'function' && window.matchMedia(DESKTOP_QUERY).matches;
+
+    const getReducedMotion = () =>
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const canLoop = () => isDesktop() && getVisibleCards().length > 3;
+
+    const getStepWidth = () => {
+      const first = getVisibleCards()[0];
+      const gap = parseFloat(window.getComputedStyle(grid).gap || '24') || 24;
+      return first ? first.getBoundingClientRect().width + gap : 360;
+    };
+
+    const getActiveIndex = () => {
+      const visible = getVisibleCards();
+      const firstVisible = visible[0];
+      const idx = originalCards.indexOf(firstVisible);
+      return idx >= 0 ? idx : 0;
+    };
+
+    const syncActiveDot = () => {
+      if (!dotsEl) return;
+      const activeIdx = getActiveIndex();
+      dotsEl.querySelectorAll('.carousel-dot').forEach((dot, idx) => {
+        const isActive = idx === activeIdx;
+        dot.classList.toggle('is-active', isActive);
+        dot.setAttribute('aria-selected', String(isActive));
+      });
+    };
+
+    const resetTransform = () => {
+      window.clearTimeout(safetyTimer);
+      safetyTimer = 0;
+      isManualAnimating = false;
+      offset = 0;
+      velocity = 0;
+      grid.style.transition = 'none';
+      grid.style.transform = '';
+    };
+
+    const restoreOriginalOrder = () => {
+      resetTransform();
+      originalCards.forEach((card) => grid.appendChild(card));
+    };
+
+    const pauseBriefly = (ms = INTERACTION_PAUSE_MS) => {
+      pausedUntil = Math.max(pausedUntil, Date.now() + ms);
+    };
+
+    const rebuildDots = (count) => {
+      if (!dotsEl) return;
+      dotsEl.textContent = '';
+      for (let i = 0; i < count; i += 1) {
+        const card = originalCards[i];
+        const title = card?.querySelector('h3')?.textContent?.trim() || `Project ${i + 1}`;
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', `Bring ${title} to front`);
+        dot.addEventListener('click', () => {
+          bringToFront(card);
+          pauseBriefly();
+        });
+        dotsEl.appendChild(dot);
+      }
+      dotsBuiltFor = count;
+      syncActiveDot();
+    };
+
+    const stepManual = (direction) => {
+      if (isManualAnimating || !canLoop()) return;
+      const visible = getVisibleCards();
+      if (visible.length <= 3) return;
+
+      const stepPx = getStepWidth();
+      velocity = 0;
+      pauseBriefly();
+
+      if (getReducedMotion()) {
+        offset = 0;
+        if (direction > 0) {
+          grid.appendChild(visible[0]);
+        } else {
+          grid.prepend(visible[visible.length - 1]);
+        }
+        grid.style.transform = '';
+        syncActiveDot();
+        return;
+      }
+
+      isManualAnimating = true;
+
+      if (direction > 0) {
+        const movingCard = visible[0];
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          grid.removeEventListener('transitionend', onEnd);
+          window.clearTimeout(safetyTimer);
+          safetyTimer = 0;
+          grid.style.transition = 'none';
+          grid.appendChild(movingCard);
+          offset = 0;
+          grid.style.transform = 'translate3d(0, 0, 0)';
+          void grid.offsetWidth;
+          isManualAnimating = false;
+          syncActiveDot();
+        };
+        const onEnd = (event) => {
+          if (event.target === grid && event.propertyName === 'transform') finish();
+        };
+        grid.addEventListener('transitionend', onEnd);
+        grid.style.transition = `transform ${STEP_ANIM_MS}ms ${SLIDE_EASE}`;
+        grid.style.transform = `translate3d(-${stepPx.toFixed(1)}px, 0, 0)`;
+        safetyTimer = window.setTimeout(finish, STEP_ANIM_MS + 100);
+        return;
+      }
+
+      const movingCard = visible[visible.length - 1];
+      const startOffset = offset + stepPx;
+      grid.style.transition = 'none';
+      grid.prepend(movingCard);
+      grid.style.transform = `translate3d(-${startOffset.toFixed(1)}px, 0, 0)`;
+      void grid.offsetWidth;
+
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        grid.removeEventListener('transitionend', onEnd);
+        window.clearTimeout(safetyTimer);
+        safetyTimer = 0;
+        grid.style.transition = 'none';
+        offset = 0;
+        grid.style.transform = 'translate3d(0, 0, 0)';
+        isManualAnimating = false;
+        syncActiveDot();
+      };
+      const onEnd = (event) => {
+        if (event.target === grid && event.propertyName === 'transform') finish();
+      };
+      grid.addEventListener('transitionend', onEnd);
+      grid.style.transition = `transform ${STEP_ANIM_MS}ms ${SLIDE_EASE}`;
+      grid.style.transform = 'translate3d(0, 0, 0)';
+      safetyTimer = window.setTimeout(finish, STEP_ANIM_MS + 100);
+    };
+
+    const bringToFront = (targetCard) => {
+      if (!targetCard || !canLoop()) return;
+      resetTransform();
+      const visible = getVisibleCards();
+      const idx = visible.indexOf(targetCard);
+      if (idx > 0) {
+        for (let i = 0; i < idx; i += 1) {
+          grid.appendChild(visible[i]);
+        }
+      }
+      syncActiveDot();
+      pauseBriefly();
+    };
+
+    const shouldGlide = (now) => {
+      if (getReducedMotion() || isManualAnimating || !canLoop()) return false;
+      if (workView && !workView.classList.contains('is-active')) return false;
+      if (grid.querySelector('.project-card.is-open')) return false;
+      if (now < pausedUntil) return false;
+      if (isPointerInside && now - lastHoverMoveAt < HOVER_IDLE_RESUME_MS) return false;
+      return true;
+    };
+
+    const tick = (timestamp) => {
+      if (!lastFrameAt) lastFrameAt = timestamp;
+      const dt = Math.min(0.05, Math.max(0, (timestamp - lastFrameAt) / 1000));
+      lastFrameAt = timestamp;
+
+      if (canLoop() && !isManualAnimating) {
+        const now = Date.now();
+        const targetSpeed = shouldGlide(now) ? GLIDE_SPEED_PX_SEC : 0;
+        velocity += (targetSpeed - velocity) * (targetSpeed > velocity ? 0.14 : 0.2);
+        if (Math.abs(velocity) < 0.25 && targetSpeed === 0) velocity = 0;
+
+        if (velocity > 0) {
+          const stepPx = getStepWidth();
+          offset += velocity * dt;
+          while (offset >= stepPx && stepPx > 0) {
+            const firstVisible = getVisibleCards()[0];
+            if (!firstVisible) break;
+            offset -= stepPx;
+            grid.appendChild(firstVisible);
+            syncActiveDot();
+          }
+          grid.style.transition = 'none';
+          grid.style.transform = `translate3d(-${offset.toFixed(2)}px, 0, 0)`;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const syncCarousel = () => {
+      const loopActive = canLoop();
+      nav.hidden = !loopActive;
+      prevBtn.disabled = !loopActive;
+      nextBtn.disabled = !loopActive;
+      if (viewport) viewport.classList.toggle('is-looping', loopActive);
+
+      if (!loopActive) {
+        restoreOriginalOrder();
+        return;
+      }
+
+      if (dotsBuiltFor !== originalCards.length) {
+        rebuildDots(originalCards.length);
+      } else {
+        syncActiveDot();
+      }
+    };
+
+    prevBtn.addEventListener('click', () => stepManual(-1));
+    nextBtn.addEventListener('click', () => stepManual(1));
+
+    grid.addEventListener(
+      'pointerenter',
+      () => {
+        isPointerInside = true;
+        lastHoverMoveAt = Date.now();
+      },
+      { passive: true }
+    );
+    grid.addEventListener(
+      'pointermove',
+      () => {
+        isPointerInside = true;
+        lastHoverMoveAt = Date.now();
+      },
+      { passive: true }
+    );
+    grid.addEventListener(
+      'pointerleave',
+      () => {
+        isPointerInside = false;
+        pausedUntil = 0;
+      },
+      { passive: true }
+    );
+
+    window.addEventListener('resize', syncCarousel, { passive: true });
+    window.requestAnimationFrame(() => {
+      syncCarousel();
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    });
+
+    return { sync: syncCarousel, bringToFront };
+  };
+
+  const initCardPreviewCarousels = () => {
+    const workView = document.getElementById('work')?.closest('.page-view') || null;
+    const cards = Array.from(document.querySelectorAll('.project-card')).filter(
+      (card) => card.querySelectorAll('.project-media-slide').length > 1
+    );
+    if (!cards.length) return;
+
+    const INTERVAL_MS = 3200;
+    const isReduced = () =>
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    cards.forEach((card) => {
+      const slides = Array.from(card.querySelectorAll('.project-media-slide'));
+      const dots = Array.from(card.querySelectorAll('.project-slide-dot'));
+      let index = 0;
+
+      window.setInterval(() => {
+        if (isReduced() || card.hidden || card.classList.contains('is-open')) return;
+        if (workView && !workView.classList.contains('is-active')) return;
+        if (document.getElementById('cert-lightbox')?.open) return;
+
+        index = (index + 1) % slides.length;
+        slides.forEach((img, i) => img.classList.toggle('is-current', i === index));
+        dots.forEach((dot, i) => dot.classList.toggle('is-current', i === index));
+      }, INTERVAL_MS);
+    });
+  };
+
+  const initProjectCards = (onProjectJump = null) => {
     const cards = Array.from(document.querySelectorAll('.project-card'));
     if (!cards.length) return;
 
@@ -104,6 +431,9 @@
         allFilterBtn.click();
       }
 
+      if (typeof onProjectJump === 'function') {
+        onProjectJump(targetCard);
+      }
       closeAll(targetCard);
       setCardOpen(targetCard, true);
       targetCard.classList.add('is-highlight-pulse');
@@ -204,17 +534,50 @@
     selectSample(samples[0].key);
   };
 
-  const initCertLightbox = (certifications) => {
+  const initCertLightbox = (certifications, projects = []) => {
     const dialog = document.getElementById('cert-lightbox');
     const closeBtn = document.getElementById('cert-lightbox-close');
     const titleEl = document.getElementById('cert-lightbox-title');
     const issuerEl = document.getElementById('cert-lightbox-issuer');
     const imgEl = document.getElementById('cert-lightbox-img');
     const metaEl = document.getElementById('cert-lightbox-meta');
-    if (!dialog || !Array.isArray(certifications) || !certifications.length) return;
+    const navEl = document.getElementById('cert-lightbox-nav');
+    const prevBtn = document.getElementById('cert-lightbox-prev');
+    const nextBtn = document.getElementById('cert-lightbox-next');
+    if (!dialog) return;
 
-    const certById = new Map(certifications.map((cert) => [cert.id, cert]));
+    const certById = new Map((certifications || []).map((cert) => [cert.id, cert]));
+    const projectById = new Map((projects || []).map((proj) => [proj.id, proj]));
     let lastTrigger = null;
+    let activeSlides = [];
+    let activeSlideIndex = 0;
+
+    const renderSlide = (index) => {
+      if (!activeSlides.length) return;
+      activeSlideIndex = ((index % activeSlides.length) + activeSlides.length) % activeSlides.length;
+      const slide = activeSlides[activeSlideIndex];
+
+      if (titleEl) titleEl.textContent = slide.title || '';
+      if (issuerEl) issuerEl.textContent = slide.kicker || '';
+      if (imgEl) {
+        imgEl.setAttribute('width', String(slide.width || 1200));
+        imgEl.setAttribute('height', String(slide.height || 813));
+        imgEl.alt = slide.alt || slide.title || '';
+        imgEl.src = slide.src || '';
+      }
+      if (metaEl) metaEl.textContent = slide.meta || '';
+      if (navEl) navEl.hidden = activeSlides.length <= 1;
+    };
+
+    const openSlides = (slides, startIndex, trigger) => {
+      if (!slides.length) return;
+      lastTrigger = trigger || null;
+      activeSlides = slides;
+      renderSlide(startIndex);
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      }
+    };
 
     const closeLightbox = () => {
       if (dialog.open) dialog.close();
@@ -225,33 +588,64 @@
     };
 
     document.addEventListener('click', (event) => {
-      const trigger = event.target.closest('.cert-media-trigger[data-cert-id]');
-      if (!trigger) return;
-
-      const cert = certById.get(trigger.dataset.certId || '');
-      if (!cert) return;
-
-      lastTrigger = trigger;
-      if (titleEl) titleEl.textContent = cert.title || '';
-      if (issuerEl) issuerEl.textContent = cert.issuer || '';
-      if (imgEl) {
-        imgEl.setAttribute('width', String(cert.imageWidth || 1200));
-        imgEl.setAttribute('height', String(cert.imageHeight || 813));
-        imgEl.alt = cert.imageAlt || cert.title || '';
-        imgEl.src = cert.imageSrc || '';
-      }
-      if (metaEl) {
-        metaEl.textContent = cert.credentialId
+      const certTrigger = event.target.closest('.cert-media-trigger[data-cert-id]');
+      if (certTrigger) {
+        const cert = certById.get(certTrigger.dataset.certId || '');
+        if (!cert) return;
+        const meta = cert.credentialId
           ? `Completed ${cert.period} \u00B7 ID: ${cert.credentialId}`
           : `Completed ${cert.period}`;
+        openSlides(
+          [
+            {
+              kicker: cert.issuer || '',
+              title: cert.title || '',
+              src: cert.imageSrc || '',
+              width: cert.imageWidth || 1200,
+              height: cert.imageHeight || 813,
+              alt: cert.imageAlt || cert.title || '',
+              meta,
+            },
+          ],
+          0,
+          certTrigger
+        );
+        return;
       }
 
-      if (typeof dialog.showModal === 'function') {
-        dialog.showModal();
-      }
+      const galleryTrigger = event.target.closest('.project-gallery-thumb[data-gallery-project]');
+      if (!galleryTrigger) return;
+
+      const project = projectById.get(galleryTrigger.dataset.galleryProject || '');
+      if (!project || !Array.isArray(project.gallery) || !project.gallery.length) return;
+
+      const startIndex = Number.parseInt(galleryTrigger.dataset.galleryIndex || '0', 10) || 0;
+      const slides = project.gallery.map((shot, idx) => ({
+        kicker: `${project.title} \u00B7 Feature Preview`,
+        title: shot.label || project.title,
+        src: shot.src || '',
+        width: shot.width || 1200,
+        height: shot.height || 675,
+        alt: shot.alt || shot.label || '',
+        meta: `Preview ${idx + 1} of ${project.gallery.length}${project.domain ? ` \u00B7 ${project.domain}` : ''}`,
+      }));
+      openSlides(slides, startIndex, galleryTrigger);
     });
 
+    if (prevBtn) prevBtn.addEventListener('click', () => renderSlide(activeSlideIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderSlide(activeSlideIndex + 1));
     if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+
+    dialog.addEventListener('keydown', (event) => {
+      if (activeSlides.length <= 1) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        renderSlide(activeSlideIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        renderSlide(activeSlideIndex + 1);
+      }
+    });
 
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) closeLightbox();
@@ -347,10 +741,12 @@
     if (typeof window.initPageStage === 'function') {
       window.initPageStage();
     }
-    initProjectFilter();
-    initProjectCards();
+    const workCarousel = initWorkCarousel();
+    initProjectFilter(() => workCarousel.sync());
+    initProjectCards((card) => workCarousel.bringToFront(card));
+    initCardPreviewCarousels();
     initAuditTabs(data.auditSamples || []);
-    initCertLightbox(data.certifications || []);
+    initCertLightbox(data.certifications || [], data.projects || []);
     initCopyEmail();
     initLocalClock(data.profile?.timezone);
     initFooterYear();

@@ -250,6 +250,29 @@
   gap: var(--space-5);
 }
 
+@media (min-width: 901px) {
+  .project-viewport {
+    overflow: hidden;
+    padding-block: 2px;
+  }
+
+  .project-viewport.is-looping {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 95%, transparent 100%);
+  }
+
+  .project-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-5);
+    will-change: transform;
+  }
+
+  .project-grid .project-card {
+    flex: 0 0 calc((100% - (var(--space-5) * 2)) / 3.18);
+  }
+}
+
 .workflow-grid {
   margin: 0;
   padding: 0;

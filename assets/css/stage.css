@@ -393,6 +393,7 @@ body {
 .page-view.is-active .project-card:nth-child(3),
 .page-view.is-active .workflow-card:nth-child(3),
 .page-view.is-active .skill-group:nth-child(3) { transition-delay: 200ms; }
+.page-view.is-active .project-card:nth-child(4) { transition-delay: 255ms; }
 .page-view.is-active .partner-strip,
 .page-view.is-active .audit-panel { transition-delay: 220ms; }
 .page-view.is-active .background-column:nth-child(1),

@@ -4,15 +4,28 @@
       <div>
         <p class="eyebrow">Selected Work</p>
         <h2 id="work-heading">Production platforms delivered</h2>
-        <p class="section-intro">Real-world web applications built with PHP, MySQL, and JavaScript in partnership with ImagineTech Solutions.</p>
+        <p class="section-intro">Production web platforms built with ImagineTech Solutions alongside full-stack Laravel academic work.</p>
       </div>
       <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter projects by domain"></div>
     </div>
 
     <div class="work-meta-bar">
       <p class="filter-status" id="filter-status" aria-live="polite"></p>
-      <p class="work-hint">Click any preview for stack &amp; details</p>
+      <div class="work-meta-actions">
+        <p class="work-hint">Click any preview for stack &amp; details</p>
+        <div class="work-carousel-nav" id="work-carousel-nav" aria-label="Browse projects">
+          <button type="button" class="carousel-btn" id="work-prev-btn" aria-label="Previous projects">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <div class="work-carousel-dots" id="work-carousel-dots" role="tablist" aria-label="Project carousel position"></div>
+          <button type="button" class="carousel-btn" id="work-next-btn" aria-label="Next projects">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="project-grid" id="project-grid"></div>
+    <div class="project-viewport">
+      <div class="project-grid" id="project-grid"></div>
+    </div>
   </div>
 </section>
