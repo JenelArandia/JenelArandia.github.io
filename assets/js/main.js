@@ -538,6 +538,7 @@
     const dialog = document.getElementById('cert-lightbox');
     const closeBtn = document.getElementById('cert-lightbox-close');
     const titleEl = document.getElementById('cert-lightbox-title');
+    const captionEl = document.getElementById('cert-lightbox-caption');
     const issuerEl = document.getElementById('cert-lightbox-issuer');
     const imgEl = document.getElementById('cert-lightbox-img');
     const metaEl = document.getElementById('cert-lightbox-meta');
@@ -558,6 +559,10 @@
       const slide = activeSlides[activeSlideIndex];
 
       if (titleEl) titleEl.textContent = slide.title || '';
+      if (captionEl) {
+        captionEl.textContent = slide.caption || '';
+        captionEl.hidden = !slide.caption;
+      }
       if (issuerEl) issuerEl.textContent = slide.kicker || '';
       if (imgEl) {
         imgEl.setAttribute('width', String(slide.width || 1200));
@@ -623,6 +628,7 @@
       const slides = project.gallery.map((shot, idx) => ({
         kicker: `${project.title} \u00B7 Feature Preview`,
         title: shot.label || project.title,
+        caption: shot.caption || '',
         src: shot.src || '',
         width: shot.width || 1200,
         height: shot.height || 675,

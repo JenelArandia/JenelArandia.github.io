@@ -93,10 +93,7 @@
   <dialog class="cert-lightbox" id="cert-lightbox" aria-labelledby="cert-lightbox-title">
     <div class="cert-lightbox-inner">
       <div class="cert-lightbox-head">
-        <div>
-          <p class="mono-tag project-cat" id="cert-lightbox-issuer"></p>
-          <h3 id="cert-lightbox-title"></h3>
-        </div>
+        <p class="mono-tag project-cat" id="cert-lightbox-issuer"></p>
         <button type="button" class="project-sheet-close" id="cert-lightbox-close" aria-label="Close preview">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
@@ -105,7 +102,11 @@
         <img id="cert-lightbox-img" src="" alt="" width="1200" height="813" decoding="async">
       </div>
       <div class="cert-lightbox-foot">
-        <p class="mono-tag cert-lightbox-meta" id="cert-lightbox-meta"></p>
+        <div class="cert-lightbox-info">
+          <h3 class="cert-lightbox-title" id="cert-lightbox-title"></h3>
+          <p class="cert-lightbox-caption" id="cert-lightbox-caption" hidden></p>
+          <p class="mono-tag cert-lightbox-meta" id="cert-lightbox-meta"></p>
+        </div>
         <div class="cert-lightbox-nav" id="cert-lightbox-nav" hidden>
           <button type="button" class="carousel-btn" id="cert-lightbox-prev" aria-label="Previous preview">
             <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>

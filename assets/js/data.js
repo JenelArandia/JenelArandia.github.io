@@ -43,6 +43,32 @@ window.PORTFOLIO_DATA = {
         'Multi-role dashboards for patients, practitioners, and facilities with online or in-person booking and personal medical records.',
       ai:
         'Structured around clear form flows, role-based access boundaries, and WCAG-verified contrast across desktop and mobile.',
+      gallery: [
+        {
+          label: 'Appointment Queue',
+          caption: 'Live clinic waiting queue with patient QR pass, medical record access, and priority controls.',
+          src: 'assets/images/projects/CheckApp-queue.webp',
+          width: 1200,
+          height: 620,
+          alt: 'CheckApp clinic appointment queue screen with QR pass and priority controls',
+        },
+        {
+          label: 'Appointment Calendar',
+          caption: 'Monthly clinic schedule showing daily booking counts, quick date jumps, and bulk slot blocking.',
+          src: 'assets/images/projects/CheckApp-calendar.webp',
+          width: 1200,
+          height: 620,
+          alt: 'CheckApp monthly appointment calendar with daily booking counts and schedule controls',
+        },
+        {
+          label: 'Patient Messaging',
+          caption: 'Direct clinic-to-patient conversation thread with read receipts and follow-up confirmations.',
+          src: 'assets/images/projects/CheckApp-chat.webp',
+          width: 1200,
+          height: 620,
+          alt: 'CheckApp clinic and patient messaging conversation screen',
+        },
+      ],
     },
     {
       id: 'timeman',
@@ -68,6 +94,7 @@ window.PORTFOLIO_DATA = {
       gallery: [
         {
           label: '3D Virtual Office',
+          caption: 'Interactive Three.js two-floor workspace featuring a 1st-floor lounge and 2nd-floor team offices.',
           src: 'assets/images/projects/Timeman-3d.webp',
           width: 1200,
           height: 887,
@@ -76,6 +103,7 @@ window.PORTFOLIO_DATA = {
         },
         {
           label: 'Time Tracking Log',
+          caption: 'Daily work-hour log with client project switcher, live timer, and team attendance timeline.',
           src: 'assets/images/projects/Timeman-timer.webp',
           width: 1200,
           height: 555,
@@ -83,6 +111,7 @@ window.PORTFOLIO_DATA = {
         },
         {
           label: 'Team Chat M.A.N.',
+          caption: 'Built-in team messaging panel with unread filters and instant workspace conversations.',
           src: 'assets/images/projects/Timeman-chat.webp',
           width: 1187,
           height: 574,
@@ -112,6 +141,32 @@ window.PORTFOLIO_DATA = {
         'Applicant registration, profile and document management, industry job search, and live recruitment status updates.',
       ai:
         'Prioritized mobile-first usability, strict form and file validation, and clean PDF/email intake pipelines.',
+      gallery: [
+        {
+          label: 'Staff Portal',
+          caption: 'Applicant directory with real-time search, filters, recruitment status badges, and credential dispatch.',
+          src: 'assets/images/projects/Migs-admin.webp',
+          width: 1200,
+          height: 620,
+          alt: 'Mega Manpower admin and staff applicant management directory',
+        },
+        {
+          label: 'Employer Discovery Portal',
+          caption: 'Interactive talent discovery workspace with multi-criteria filters, applicant cards, and selection review.',
+          src: 'assets/images/projects/Migs-employer.webp',
+          width: 1200,
+          height: 621,
+          alt: 'Mega Manpower employer talent discovery and applicant selection portal',
+        },
+        {
+          label: 'Applicant Registration Wizard',
+          caption: 'Three-step bilingual English and Chinese applicant intake form with validated photo upload guides.',
+          src: 'assets/images/projects/Migs-applicant.webp',
+          width: 1200,
+          height: 621,
+          alt: 'Mega Manpower multi-step bilingual applicant registration wizard',
+        },
+      ],
     },
     {
       id: 'eserbisyo',
@@ -135,6 +190,32 @@ window.PORTFOLIO_DATA = {
         'Product showcase, computer services catalog, AI support chat, customer inquiry messaging, and personalized recommendations.',
       ai:
         'Engineered with Laravel MVC architecture, role-safe authentication, server-side form validation, and maintainable CRUD workflows.',
+      gallery: [
+        {
+          label: 'Hardware Product Catalog',
+          caption: 'Category-organized PC hardware showcase covering cases, GPUs, monitors, peripherals, and CCTV units.',
+          src: 'assets/images/projects/ESerbisyo-products.webp',
+          width: 1200,
+          height: 620,
+          alt: 'E-SERBISYO computer hardware and accessories product catalog',
+        },
+        {
+          label: 'Repair & Maintenance Services',
+          caption: 'Service catalog detailing computer repair, hardware cleaning, and CCTV troubleshooting with starting rates.',
+          src: 'assets/images/projects/ESerbisyo-services.webp',
+          width: 1200,
+          height: 621,
+          alt: 'E-SERBISYO computer repair, cleaning, and CCTV service listings',
+        },
+        {
+          label: 'AI PC Build Assistant',
+          caption: 'Interactive AI support chat generating budget-aware PC part lists and workload recommendations.',
+          src: 'assets/images/projects/ESerbisyo-ai.webp',
+          width: 1200,
+          height: 619,
+          alt: 'E-SERBISYO AI assistant recommending a budget PC build with itemized components',
+        },
+      ],
     },
   ],
   workflow: [

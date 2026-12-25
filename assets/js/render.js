@@ -78,6 +78,7 @@
         thumbBtn.type = 'button';
         thumbBtn.dataset.galleryProject = project.id || '';
         thumbBtn.dataset.galleryIndex = String(index);
+        thumbBtn.title = shot.label || '';
         thumbBtn.setAttribute('aria-label', `Inspect ${project.title}: ${shot.label}`);
 
         const thumbImg = document.createElement('img');
@@ -87,7 +88,7 @@
         thumbImg.alt = shot.alt || shot.label || '';
         thumbImg.src = shot.src || '';
 
-        thumbBtn.append(thumbImg, createEl('span', 'project-gallery-caption', shot.label || ''));
+        thumbBtn.appendChild(thumbImg);
         galleryGrid.appendChild(thumbBtn);
       });
       galleryBlock.appendChild(galleryGrid);
