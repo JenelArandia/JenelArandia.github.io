@@ -7,7 +7,7 @@ window.PORTFOLIO_DATA = {
     timezone: 'Asia/Manila',
     availabilityBadge: 'Available for opportunities',
     availabilityShort: 'Full-time & Freelance',
-    cvUrl: 'assets/docs/Jenel-Arandia-CV.pdf',
+    cvUrl: 'assets/docs/Jenel_Arandia_CV.pdf',
     socials: [
       { label: 'GitHub', url: 'https://github.com/JenelArandia', logo: 'assets/vendor/tech/github.svg', color: '#F4F1EA' },
       { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jenelarandia/', logo: 'assets/vendor/tech/linkedin.svg', color: '#4A9EEB' },
