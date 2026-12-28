@@ -547,7 +547,6 @@
     const nextBtn = document.getElementById('cert-lightbox-next');
     if (!dialog) return;
 
-    const certById = new Map((certifications || []).map((cert) => [cert.id, cert]));
     const projectById = new Map((projects || []).map((proj) => [proj.id, proj]));
     let lastTrigger = null;
     let activeSlides = [];
@@ -595,26 +594,24 @@
     document.addEventListener('click', (event) => {
       const certTrigger = event.target.closest('.cert-media-trigger[data-cert-id]');
       if (certTrigger) {
-        const cert = certById.get(certTrigger.dataset.certId || '');
-        if (!cert) return;
-        const meta = cert.credentialId
-          ? `Completed ${cert.period} \u00B7 ID: ${cert.credentialId}`
-          : `Completed ${cert.period}`;
-        openSlides(
-          [
-            {
-              kicker: cert.issuer || '',
-              title: cert.title || '',
-              src: cert.imageSrc || '',
-              width: cert.imageWidth || 1200,
-              height: cert.imageHeight || 813,
-              alt: cert.imageAlt || cert.title || '',
-              meta,
-            },
-          ],
-          0,
-          certTrigger
-        );
+        const certList = Array.isArray(certifications) ? certifications : [];
+        const clickedId = certTrigger.dataset.certId || '';
+        const startIndex = certList.findIndex((item) => item.id === clickedId);
+        if (startIndex < 0) return;
+
+        const slides = certList.map((cert, idx) => ({
+          kicker: cert.issuer || '',
+          title: cert.title || '',
+          caption: '',
+          src: cert.imageSrc || '',
+          width: cert.imageWidth || 1200,
+          height: cert.imageHeight || 813,
+          alt: cert.imageAlt || cert.title || '',
+          meta: cert.credentialId
+            ? `${idx + 1} of ${certList.length} \u00B7 Completed ${cert.period} \u00B7 ID: ${cert.credentialId}`
+            : `${idx + 1} of ${certList.length} \u00B7 Completed ${cert.period}`,
+        }));
+        openSlides(slides, startIndex, certTrigger);
         return;
       }
 
@@ -722,6 +719,57 @@
     window.setInterval(renderTime, 30000);
   };
 
+  const initThemeToggle = () => {
+    const toggleBtn = document.getElementById('theme-toggle');
+    const iconEl = toggleBtn ? toggleBtn.querySelector('i') : null;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const STORAGE_KEY = 'portfolio_theme';
+
+    const applyTheme = (mode) => {
+      const isLight = mode === 'light';
+      if (isLight) {
+        document.documentElement.dataset.theme = 'light';
+      } else {
+        delete document.documentElement.dataset.theme;
+      }
+
+      if (themeMeta) {
+        themeMeta.setAttribute('content', isLight ? '#ebe4d6' : '#0b0c0e');
+      }
+
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', String(isLight));
+        toggleBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+        toggleBtn.title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+      }
+
+      if (iconEl) {
+        iconEl.classList.toggle('fa-sun', !isLight);
+        iconEl.classList.toggle('fa-moon', isLight);
+      }
+    };
+
+    let saved = 'dark';
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored === 'light' || stored === 'dark') saved = stored;
+    } catch (_error) {
+      saved = 'dark';
+    }
+    applyTheme(saved);
+
+    if (!toggleBtn) return;
+    toggleBtn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next);
+      } catch (_error) {
+        // Ignore storage write errors in restricted browsing modes.
+      }
+    });
+  };
+
   const initFooterYear = () => {
     const yearEl = document.getElementById('current-year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -747,6 +795,7 @@
     if (typeof window.initPageStage === 'function') {
       window.initPageStage();
     }
+    initThemeToggle();
     const workCarousel = initWorkCarousel();
     initProjectFilter(() => workCarousel.sync());
     initProjectCards((card) => workCarousel.bringToFront(card));

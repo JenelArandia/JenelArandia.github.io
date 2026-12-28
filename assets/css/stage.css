@@ -92,6 +92,60 @@ body {
   }
 }
 
+/* Minimal Floating Light/Dark Theme Toggle */
+.theme-toggle {
+  position: fixed;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  right: max(var(--space-3), env(safe-area-inset-right));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background-color: var(--bg-surface);
+  color: var(--accent-gold);
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold-highlight);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 340px) {
+  .theme-toggle {
+    top: max(0.35rem, env(safe-area-inset-top));
+    right: max(0.35rem, env(safe-area-inset-right));
+    width: 34px;
+    height: 34px;
+    font-size: 0.78rem;
+  }
+}
+
+html[data-theme='light'] .stage-progress {
+  background-color: rgba(20, 21, 24, 0.12);
+}
+
+html[data-theme='light'] .page-cursor-light {
+  background: radial-gradient(
+    circle,
+    rgba(154, 114, 15, 0.12) 0%,
+    rgba(154, 114, 15, 0.04) 38%,
+    transparent 68%
+  );
+}
+
 /* Bare Borderless Bottom Scroll/Swipe Cue */
 .stage-cue {
   position: fixed;

@@ -51,3 +51,24 @@
   --transition-fast: 150ms ease;
   --transition-base: 200ms ease;
 }
+
+/* Warm Parchment & Antique Gold Light Mode (Low-glare, WCAG AA >= 4.5:1) */
+html[data-theme='light'] {
+  --bg-canvas: #ebe4d6;
+  --bg-surface: #f4efe4;
+  --bg-surface-elevated: #e1d8c6;
+
+  --border-subtle: #d2c7b2;
+  --border-interactive: #9e927c;
+  --border-gold: rgba(140, 101, 9, 0.45);
+
+  --text-primary: #221f1a;
+  --text-secondary: #585247;
+  --text-on-gold: #faf7f0;
+
+  --accent-gold: #8c6509;
+  --accent-gold-hover: #735205;
+  --accent-gold-highlight: #5e4203;
+  --accent-gold-tint: rgba(140, 101, 9, 0.12);
+  --focus-ring: #8c6509;
+}

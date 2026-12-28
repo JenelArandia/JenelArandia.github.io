@@ -571,8 +571,8 @@
 .cert-footer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
 }
 
 .cert-id-line {
